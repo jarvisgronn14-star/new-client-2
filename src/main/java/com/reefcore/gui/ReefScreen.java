@@ -1,6 +1,7 @@
 package com.reefcore.gui;
 
 import com.reefcore.Config;
+import com.reefcore.Fonts;
 import com.reefcore.Gfx;
 import com.reefcore.Modules;
 import com.reefcore.Section;
@@ -14,10 +15,11 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.resource.ResourcePackProfile;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
@@ -26,9 +28,9 @@ import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
-/** The Apex menu: section rail, module tiles, settings pages, per-module options and an Edit HUD mode. */
+/** The Fishlads menu: section rail, module tiles, settings pages, per-module options and an Edit HUD mode. */
 public class ReefScreen extends Screen {
-    private static final int RAIL = 112;
+    private static final int RAIL = 116;
 
     private static class Tile { int x, y, w, h; Module m; int ox, oy, ow, oh; }
 
@@ -48,14 +50,40 @@ public class ReefScreen extends Screen {
     private HudModule dragging;
     private int dragDX, dragDY;
     private Row draggingRow;
+    private boolean modalSliding = false;
     private Module optionsFor;
     private int wx, wy, ww, wh;
     private final List<Tile> tiles = new ArrayList<>();
     private final List<Row> rows = new ArrayList<>();
+    private final Map<String, Float> animMap = new HashMap<>();
+    private long lastNs = 0;
 
     public ReefScreen() {
-        super(Text.literal("Apex Client"));
+        super(Text.literal("Fishlads Client"));
         Sky.refresh();
+    }
+
+    // ---------------- small helpers ----------------
+    private float anim(String key, float target, float dt) {
+        float v = animMap.getOrDefault(key, target);
+        v += (target - v) * Math.min(1f, dt * 14f);
+        animMap.put(key, v);
+        return v;
+    }
+    private int tw(String s) { return Fonts.width(textRenderer, s); }
+    private void txt(DrawContext c, String s, int x, int y, int color) { Fonts.draw(c, textRenderer, s, x, y, color, false); }
+    private void txs(DrawContext c, String s, int x, int y, int color) { Fonts.draw(c, textRenderer, s, x, y, color, true); }
+    private void ctr(DrawContext c, String s, int cx, int y, int color) { Fonts.centered(c, textRenderer, s, cx, y, color, true); }
+    private static boolean in(double mx, double my, int x, int y, int w, int h) { return mx >= x && mx < x + w && my >= y && my < y + h; }
+
+    private void drawSwitch(DrawContext ctx, int x, int y, float t) {
+        int accent = Theme.accent();
+        int w = 26, h = 14;
+        Gfx.rrectGrad(ctx, x, y, w, h, 7,
+                Gfx.lerp(0xFF4B3A82, Gfx.lighten(accent, 0.2f), t), Gfx.lerp(0xFF2C1F58, Gfx.darken(accent, 0.25f), t));
+        int kx = x + 2 + (int) ((w - 14) * t);
+        Gfx.rrect(ctx, kx, y + 3, 10, 10, 5, 0x44000000);
+        Gfx.rrectGrad(ctx, kx, y + 2, 10, 10, 5, 0xFFFFFFFF, 0xFFD8CEF5);
     }
 
     // ---------------- layout ----------------
@@ -69,17 +97,15 @@ public class ReefScreen extends Screen {
     private int cy() { return wy + 42; }
     private int cw() { return ww - RAIL - 20; }
     private int ch() { return wh - 42 - 8; }
-    private int railStep() { return Math.max(14, Math.min(22, (wh - 48) / Section.values().length)); }
-    private int railY(int i) { return wy + 42 + i * railStep(); }
-
-    private static boolean in(double mx, double my, int x, int y, int w, int h) {
-        return mx >= x && mx < x + w && my >= y && my < y + h;
-    }
+    private int railStep() { return Math.max(14, Math.min(22, (wh - 50) / Section.values().length)); }
+    private int railY(int i) { return wy + 44 + i * railStep(); }
+    private int editX() { return wx + ww - 82; }
+    private int editY() { return wy + 9; }
 
     // ---------------- module tiles ----------------
     private void buildTiles() {
         tiles.clear();
-        int gap = 8, th = 44, tw = (cw() - gap) / 2;
+        int gap = 8, th = 50, tw = (cw() - gap) / 2;
         for (Module m : Modules.bySection(current)) { Tile t = new Tile(); t.m = m; tiles.add(t); }
         int nRows = (tiles.size() + 1) / 2;
         int total = nRows * (th + gap) - gap;
@@ -91,8 +117,8 @@ public class ReefScreen extends Screen {
             t.y = cy() + (k / 2) * (th + gap) - scroll;
             t.w = tw; t.h = th;
             if (t.m instanceof HudModule) {
-                t.ow = textRenderer.getWidth("Options"); t.oh = 10;
-                t.ox = t.x + 42; t.oy = t.y + 30;
+                t.ow = tw("Options"); t.oh = 10;
+                t.ox = t.x + 44; t.oy = t.y + 37;
             } else { t.ow = 0; t.oh = 0; }
         }
     }
@@ -113,7 +139,7 @@ public class ReefScreen extends Screen {
         switch (current) {
             case VISUALS -> {
                 header("Presets - set many options at once");
-                buttonRow("Performance  (fast graphics, short distance)", "APPLY", () -> { Visuals.preset(0); Visuals.save(); });
+                buttonRow("Performance  (short distance, minimal particles)", "APPLY", () -> { Visuals.preset(0); Visuals.save(); });
                 buttonRow("Balanced  (good looks, steady FPS)", "APPLY", () -> { Visuals.preset(1); Visuals.save(); });
                 buttonRow("Cinematic  (far distance, full effects)", "APPLY", () -> { Visuals.preset(2); Visuals.save(); });
                 header("Quality");
@@ -144,11 +170,8 @@ public class ReefScreen extends Screen {
                     final int idx = i;
                     choiceRow(names.get(i), () -> Theme.skyIndex == idx, () -> { Theme.skyIndex = idx; Config.save(); });
                 }
-                if (Sky.imageCount() == 0) {
-                    header("Your own pictures: add sky1.png, sky2.png ... to the mod (see the guide).");
-                } else {
-                    header("The last " + Sky.imageCount() + " in this list are your own pictures.");
-                }
+                if (Sky.imageCount() == 0) header("Your own pictures: add sky1.png, sky2.png ... to the mod (see the guide).");
+                else header("The last " + Sky.imageCount() + " in this list are your own pictures.");
             }
             case PACKS -> {
                 header("Click a pack to turn it on or off. The game reloads each time.");
@@ -165,9 +188,12 @@ public class ReefScreen extends Screen {
                 header("Accent colour");
                 swatchRow("Colour", () -> Theme.accentIndex, i -> { Theme.accentIndex = i; Config.save(); });
                 header("HUD panels");
+                sliderRow("HUD size (all panels)", () -> (Theme.hudScale - 0.5) / 1.5,
+                        v -> Theme.hudScale = 0.5f + (float) v * 1.5f, () -> Math.round(Theme.hudScale * 100) + "%");
                 sliderRow("Panel opacity", () -> (Theme.opacity - 30) / 225.0,
                         v -> Theme.opacity = 30 + (int) Math.round(v * 225), () -> (Theme.opacity * 100 / 255) + "%");
                 toggleRow("Text shadow", () -> Theme.shadow, v -> { Theme.shadow = v; Config.save(); });
+                toggleRow("Smooth font", () -> Theme.smoothFont, v -> { Theme.smoothFont = v; Config.save(); });
                 header("Preview");
                 previewRow();
             }
@@ -175,7 +201,7 @@ public class ReefScreen extends Screen {
         int y = cy() - scroll, start = y;
         for (Row r : rows) {
             r.x = cx(); r.w = cw();
-            r.h = r.kind == 4 ? 16 : (r.kind == 5 ? 30 : (r.kind == 8 ? 28 : 24));
+            r.h = r.kind == 4 ? 16 : (r.kind == 5 ? 30 : (r.kind == 8 ? 30 : 25));
             r.y = y;
             y += r.h + 5;
         }
@@ -193,13 +219,17 @@ public class ReefScreen extends Screen {
     // ---------------- background ----------------
     @Override
     public void renderBackground(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        if (edit) { ctx.fill(0, 0, width, height, 0x66000A12); return; }
+        if (edit) { ctx.fill(0, 0, width, height, 0x55000A12); return; }
         Sky.draw(ctx, width, height, (System.currentTimeMillis() % 1000000L) / 1000f, Theme.skyIndex);
     }
 
     // ---------------- render ----------------
     @Override
     public void render(DrawContext ctx, int mx, int my, float delta) {
+        long now = System.nanoTime();
+        float dt = lastNs == 0 ? 0.016f : Math.min(0.05f, (now - lastNs) / 1e9f);
+        lastNs = now;
+
         super.render(ctx, mx, my, delta);
         layout();
         if (edit) { renderEdit(ctx, mx, my); return; }
@@ -207,67 +237,85 @@ public class ReefScreen extends Screen {
         int accent = Theme.accent();
         int hx = optionsFor != null ? -1000 : mx, hy = optionsFor != null ? -1000 : my;
 
-        Gfx.rrect(ctx, wx - 1, wy - 1, ww + 2, wh + 2, 9, (accent & 0xFFFFFF) | 0x40000000);
-        Gfx.rrect(ctx, wx, wy, ww, wh, 8, 0x8C170B30);
+        // window: soft shadow, faint coloured glow, glass gradient, bright top edge
+        Gfx.shadow(ctx, wx, wy, ww, wh, 10, 0x44);
+        Gfx.glow(ctx, wx, wy, ww, wh, 10, accent & 0xFFFFFF, 0x34);
+        Gfx.rrectGrad(ctx, wx, wy, ww, wh, 10, 0xCC241454, 0xD80E0624);
+        ctx.fill(wx + 10, wy + 1, wx + ww - 10, wy + 2, 0x34FFFFFF);
 
         // rail
-        Gfx.rrect(ctx, wx, wy, RAIL, wh, 8, 0xB00F0720);
-        ctx.fill(wx + RAIL - 8, wy, wx + RAIL, wy + wh, 0xB00F0720);
-        ctx.drawText(textRenderer, Text.literal("APEX").formatted(Formatting.BOLD), wx + 14, wy + 11, accent, false);
-        ctx.drawText(textRenderer, "CLIENT", wx + 14, wy + 22, Theme.DIM, false);
+        Gfx.rrectGrad(ctx, wx, wy, RAIL, wh, 10, 0xE4180C38, 0xEA0A0420);
+        ctx.fillGradient(wx + RAIL - 10, wy, wx + RAIL, wy + wh, 0xE4180C38, 0xEA0A0420);
+        ctx.fill(wx + RAIL, wy + 10, wx + RAIL + 1, wy + wh - 10, 0x26FFFFFF);
+        Fonts.drawBold(ctx, textRenderer, "FISHLADS", wx + 14, wy + 11, accent, true);
+        txt(ctx, "CLIENT", wx + 14, wy + 23, Theme.DIM);
+        ctx.fill(wx + 14, wy + 36, wx + RAIL - 14, wy + 37, 0x22FFFFFF);
+
         Section[] secs = Section.values();
-        int step = railStep();
+        int step = railStep(), ih = step - 2, iw = RAIL - 16;
         for (int i = 0; i < secs.length; i++) {
             Section s = secs[i];
             boolean sel = s == current;
-            boolean hov = in(hx, hy, wx + 8, railY(i), RAIL - 16, step - 2);
-            if (sel) Gfx.rrect(ctx, wx + 8, railY(i), RAIL - 16, step - 2, 5, (s.color & 0xFFFFFF) | 0x38000000);
-            else if (hov) Gfx.rrect(ctx, wx + 8, railY(i), RAIL - 16, step - 2, 5, 0x22FFFFFF);
-            int isz = Math.min(10, step - 6);
-            Gfx.rrect(ctx, wx + 13, railY(i) + (step - 2 - isz) / 2, isz, isz, 3, s.color);
-            ctx.drawText(textRenderer, s.title, wx + 28, railY(i) + (step - 2 - 8) / 2 + 1, sel ? 0xFFFFFFFF : Theme.DIM, false);
+            boolean hov = in(hx, hy, wx + 8, railY(i), iw, ih);
+            float hv = anim("rail" + i, (sel || hov) ? 1f : 0f, dt);
+            int iy = railY(i);
+            if (hv > 0.02f) Gfx.rrectGrad(ctx, wx + 8, iy, iw, ih, 6, Gfx.argb((int) (sel ? 0x58 : 0x30 * hv), s.color), Gfx.argb((int) (sel ? 0x22 : 0x14 * hv), s.color));
+            if (sel) Gfx.rrect(ctx, wx + 8, iy + 3, 3, ih - 6, 1, s.color);
+            int isz = Math.min(10, step - 7);
+            Gfx.rrectGrad(ctx, wx + 16, iy + (ih - isz) / 2, isz, isz, 3, Gfx.lighten(s.color, 0.3f), Gfx.darken(s.color, 0.2f));
+            txt(ctx, s.title, wx + 32, iy + (ih - 8) / 2, sel ? 0xFFFFFFFF : Gfx.lerp(Theme.DIM, 0xFFFFFFFF, hv));
         }
 
         // header
-        ctx.drawText(textRenderer, Text.literal(current.title).formatted(Formatting.BOLD), cx(), wy + 10, 0xFFFFFFFF, false);
-        ctx.drawText(textRenderer, current.subtitle, cx(), wy + 22, Theme.DIM, false);
-        boolean hovEdit = in(hx, hy, wx + ww - 76, wy + 10, 66, 16);
-        Gfx.rrect(ctx, wx + ww - 76, wy + 10, 66, 16, 5, hovEdit ? (accent | 0xFF000000) : ((accent & 0xFFFFFF) | 0x99000000));
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Edit HUD"), wx + ww - 43, wy + 14, 0xFFFFFFFF);
-        ctx.fill(cx(), wy + 36, cx() + cw(), wy + 37, 0x22FFFFFF);
+        Fonts.drawBold(ctx, textRenderer, current.title, cx(), wy + 10, 0xFFFFFFFF, true);
+        txt(ctx, current.subtitle, cx(), wy + 23, Theme.DIM);
+        boolean hovEdit = in(hx, hy, editX(), editY(), 72, 18);
+        float he = anim("edit", hovEdit ? 1f : 0f, dt);
+        Gfx.glow(ctx, editX(), editY(), 72, 18, 6, accent & 0xFFFFFF, (int) (0x2A + 0x30 * he));
+        Gfx.rrectGrad(ctx, editX(), editY(), 72, 18, 6, Gfx.lighten(accent, 0.22f + 0.18f * he), Gfx.darken(accent, 0.28f));
+        ctx.fill(editX() + 6, editY() + 1, editX() + 66, editY() + 2, 0x44FFFFFF);
+        ctr(ctx, "Edit HUD", editX() + 36, editY() + 5, 0xFFFFFFFF);
+        ctx.fill(cx(), wy + 36, cx() + cw(), wy + 37, 0x1EFFFFFF);
 
-        if (current.hasModules()) { buildTiles(); renderTiles(ctx, hx, hy); }
-        else { buildRows(); renderRows(ctx, hx, hy); }
+        if (current.hasModules()) { buildTiles(); renderTiles(ctx, hx, hy, dt); }
+        else { buildRows(); renderRows(ctx, hx, hy, dt); }
 
         if (optionsFor != null) renderModal(ctx, mx, my);
     }
 
-    private void renderTiles(DrawContext ctx, int mx, int my) {
+    private void renderTiles(DrawContext ctx, int mx, int my, float dt) {
         int accent = Theme.accent();
-        ctx.enableScissor(cx() - 2, cy(), cx() + cw() + 2, cy() + ch());
+        ctx.enableScissor(cx() - 4, cy(), cx() + cw() + 4, cy() + ch());
         for (Tile t : tiles) {
-            if (t.y + t.h < cy() || t.y > cy() + ch()) continue;
+            if (t.y + t.h < cy() - 4 || t.y > cy() + ch() + 4) continue;
             boolean hov = in(mx, my, t.x, t.y, t.w, t.h) && my >= cy() && my < cy() + ch();
-            boolean on = t.m.enabled;
-            Gfx.rrect(ctx, t.x, t.y, t.w, t.h, 6, hov ? 0x90603AA8 : 0x70402480);
-            if (on) ctx.fill(t.x, t.y + 7, t.x + 2, t.y + t.h - 7, accent);
+            float hv = anim("h" + t.m.id, hov ? 1f : 0f, dt);
+            float on = anim("o" + t.m.id, t.m.enabled ? 1f : 0f, dt);
 
-            int ic = current.color & 0xFFFFFF;
-            Gfx.rrect(ctx, t.x + 8, t.y + 8, 28, 28, 7, (on ? 0xFF000000 : 0x55000000) | ic);
-            String ini = Gfx.initials(t.m.name);
-            ctx.drawText(textRenderer, ini, t.x + 8 + (28 - textRenderer.getWidth(ini)) / 2, t.y + 18,
-                    on ? 0xFF0B0D12 : 0xFFFFFFFF, false);
+            Gfx.shadow(ctx, t.x, t.y, t.w, t.h, 7, 0x2C);
+            if (on > 0.02f) Gfx.glow(ctx, t.x, t.y, t.w, t.h, 7, accent & 0xFFFFFF, (int) (0x34 * on));
+            Gfx.rrectGrad(ctx, t.x, t.y, t.w, t.h, 7,
+                    Gfx.lerp(0x80342068, 0x9648308C, hv), Gfx.lerp(0x7A22134A, 0x8A301D68, hv));
+            ctx.fill(t.x + 7, t.y + 1, t.x + t.w - 7, t.y + 2, 0x28FFFFFF);
+            if (on > 0.02f) Gfx.rrect(ctx, t.x + 1, t.y + 8, 2, t.h - 16, 1, Gfx.argb((int) (255 * on), accent));
 
-            ctx.drawText(textRenderer, textRenderer.trimToWidth(t.m.name, t.w - 84), t.x + 42, t.y + 8, Theme.TEXT, false);
-            ctx.drawText(textRenderer, textRenderer.trimToWidth(t.m.description, t.w - 50), t.x + 42, t.y + 19, Theme.DIM, false);
+            // icon badge
+            int bx = t.x + 9, by = t.y + 11, bs = 28;
+            int ic = current.color | 0xFF000000;
+            if (on > 0.02f) Gfx.glow(ctx, bx, by, bs, bs, 8, current.color & 0xFFFFFF, (int) (0x46 * on));
+            Gfx.rrectGrad(ctx, bx, by, bs, bs, 8,
+                    Gfx.lerp(0x68503A8C, Gfx.lighten(ic, 0.35f), on), Gfx.lerp(0x68261552, Gfx.darken(ic, 0.15f), on));
+            ctx.fill(bx + 6, by + 1, bx + bs - 6, by + 2, 0x38FFFFFF);
+            ctr(ctx, Gfx.initials(t.m.name), bx + bs / 2, by + 10, Gfx.lerp(0xFFFFFFFF, 0xFF140A2E, on));
 
-            int pw = 24, ph = 12, px = t.x + t.w - pw - 8, py = t.y + 6;
-            Gfx.rrect(ctx, px, py, pw, ph, 6, on ? accent : 0xFF54428A);
-            Gfx.rrect(ctx, on ? px + pw - ph + 1 : px + 1, py + 1, ph - 2, ph - 2, 5, 0xFFFFFFFF);
+            txs(ctx, Fonts.trim(textRenderer, t.m.name, t.w - 92), t.x + 44, t.y + 9, Theme.TEXT);
+            txt(ctx, Fonts.trim(textRenderer, t.m.description, t.w - 54), t.x + 44, t.y + 22, Theme.DIM);
+            drawSwitch(ctx, t.x + t.w - 34, t.y + 8, on);
 
             if (t.ow > 0) {
-                boolean ho = in(mx, my, t.ox, t.oy, t.ow, t.oh);
-                ctx.drawText(textRenderer, "Options", t.ox, t.oy, ho ? 0xFFFFFFFF : accent, false);
+                boolean ho = in(mx, my, t.ox, t.oy - 1, t.ow, t.oh + 2);
+                txt(ctx, "Options", t.ox, t.oy, ho ? 0xFFFFFFFF : Gfx.lighten(accent, 0.25f));
+                if (ho) ctx.fill(t.ox, t.oy + 10, t.ox + t.ow, t.oy + 11, Gfx.argb(0xAA, 0xFFFFFF));
             }
         }
         ctx.disableScissor();
@@ -278,64 +326,78 @@ public class ReefScreen extends Screen {
         if (maxScroll <= 0) return;
         int barH = Math.max(18, ch() * ch() / (ch() + maxScroll));
         int barY = cy() + (int) ((ch() - barH) * (scroll / (float) maxScroll));
-        ctx.fill(cx() + cw() + 3, barY, cx() + cw() + 5, barY + barH, 0x88FFFFFF);
+        Gfx.rrect(ctx, cx() + cw() + 3, barY, 3, barH, 1, 0x88FFFFFF);
     }
 
-    private void renderRows(DrawContext ctx, int mx, int my) {
+    private void renderRows(DrawContext ctx, int mx, int my, float dt) {
         int accent = Theme.accent();
-        ctx.enableScissor(cx() - 2, cy(), cx() + cw() + 2, cy() + ch());
+        ctx.enableScissor(cx() - 4, cy(), cx() + cw() + 4, cy() + ch());
+        int ri = 0;
         for (Row r : rows) {
-            if (r.y + r.h < cy() || r.y > cy() + ch()) continue;
+            ri++;
+            if (r.y + r.h < cy() - 4 || r.y > cy() + ch() + 4) continue;
             if (r.kind == 4) {
-                ctx.drawText(textRenderer, textRenderer.trimToWidth(r.label, r.w), r.x, r.y + 4, Theme.DIM, false);
+                txt(ctx, Fonts.trim(textRenderer, r.label, r.w), r.x, r.y + 4, Theme.DIM);
                 continue;
             }
-            boolean hov = in(mx, my, r.x, r.y, r.w, r.h) && my >= cy() && my < cy() + ch();
-            Gfx.rrect(ctx, r.x, r.y, r.w, r.h, 5, hov && r.kind != 8 ? 0x90603AA8 : 0x70402480);
-            int labelW = r.kind == 1 ? r.w - 190 : r.w - 80;
-            if (r.kind != 8) ctx.drawText(textRenderer, textRenderer.trimToWidth(r.label, labelW), r.x + 10, r.y + (r.h - 8) / 2, Theme.TEXT, false);
+            boolean hov = in(mx, my, r.x, r.y, r.w, r.h) && my >= cy() && my < cy() + ch() && r.kind != 8;
+            float hv = anim("r" + current.ordinal() + "_" + ri, hov ? 1f : 0f, dt);
+            Gfx.shadow(ctx, r.x, r.y, r.w, r.h, 6, 0x22);
+            Gfx.rrectGrad(ctx, r.x, r.y, r.w, r.h, 6, Gfx.lerp(0x7A342068, 0x9448308C, hv), Gfx.lerp(0x7022134A, 0x8A301D68, hv));
+            ctx.fill(r.x + 6, r.y + 1, r.x + r.w - 6, r.y + 2, 0x22FFFFFF);
+            int labelW = r.kind == 1 ? r.w - 200 : r.w - 90;
+            if (r.kind != 8) txs(ctx, Fonts.trim(textRenderer, r.label, labelW), r.x + 12, r.y + (r.h - 9) / 2, Theme.TEXT);
             int midY = r.y + r.h / 2;
             switch (r.kind) {
                 case 0 -> {
-                    boolean on = r.getB.getAsBoolean();
-                    int pw = 24, ph = 12, px = r.x + r.w - pw - 8, py = midY - ph / 2;
-                    Gfx.rrect(ctx, px, py, pw, ph, 6, on ? accent : 0xFF54428A);
-                    Gfx.rrect(ctx, on ? px + pw - ph + 1 : px + 1, py + 1, ph - 2, ph - 2, 5, 0xFFFFFFFF);
+                    float on = anim("s" + current.ordinal() + "_" + ri, r.getB.getAsBoolean() ? 1f : 0f, dt);
+                    drawSwitch(ctx, r.x + r.w - 34, midY - 7, on);
                 }
                 case 1 -> {
                     int tx = sliderX(r);
                     double v = Math.max(0, Math.min(1, r.get01.getAsDouble()));
-                    Gfx.rrect(ctx, tx, midY - 3, 100, 6, 3, 0xFF2C1F52);
-                    Gfx.rrect(ctx, tx, midY - 3, Math.max(6, (int) (100 * v)), 6, 3, accent);
-                    Gfx.rrect(ctx, tx + (int) (92 * v), midY - 6, 8, 12, 3, 0xFFFFFFFF);
+                    Gfx.rrectGrad(ctx, tx, midY - 3, 100, 6, 3, 0xFF170E34, 0xFF2C1F52);
+                    int fw = Math.max(6, (int) (100 * v));
+                    Gfx.rrectGrad(ctx, tx, midY - 3, fw, 6, 3, Gfx.lighten(accent, 0.25f), accent);
+                    int kx = tx + (int) (90 * v);
+                    Gfx.glow(ctx, kx, midY - 5, 10, 10, 5, accent & 0xFFFFFF, 0x40);
+                    Gfx.rrect(ctx, kx, midY - 4, 10, 10, 5, 0x44000000);
+                    Gfx.rrectGrad(ctx, kx, midY - 5, 10, 10, 5, 0xFFFFFFFF, 0xFFD8CEF5);
                     String t = r.text.get();
-                    ctx.drawText(textRenderer, t, r.x + r.w - 8 - textRenderer.getWidth(t), midY - 4, Theme.DIM, false);
+                    txt(ctx, t, r.x + r.w - 10 - tw(t), midY - 4, Theme.DIM);
                 }
                 case 2 -> {
                     String t = r.text.get() + "  >";
-                    ctx.drawText(textRenderer, t, r.x + r.w - 8 - textRenderer.getWidth(t), midY - 4, accent, false);
+                    txt(ctx, t, r.x + r.w - 10 - tw(t), midY - 4, Gfx.lighten(accent, 0.25f));
                 }
-                case 3 -> ctx.drawText(textRenderer, r.btn, r.x + r.w - 8 - textRenderer.getWidth(r.btn), midY - 4, accent, false);
+                case 3 -> {
+                    int bw = tw(r.btn) + 18, bx = r.x + r.w - 8 - bw, by = midY - 9;
+                    Gfx.rrectGrad(ctx, bx, by, bw, 18, 7, Gfx.argb((int) (0x80 + 0x40 * hv), accent), Gfx.argb(0x48, accent));
+                    ctr(ctx, r.btn, bx + bw / 2, by + 5, 0xFFFFFFFF);
+                }
                 case 5 -> {
                     int sel = r.sel.getAsInt();
                     for (int i = 0; i < Theme.ACCENTS.length; i++) {
                         int sx = r.x + r.w - 8 - (Theme.ACCENTS.length - i) * 26 + 4;
-                        if (i == sel) Gfx.rrect(ctx, sx - 2, midY - 10, 26, 20, 5, 0xFFFFFFFF);
-                        Gfx.rrect(ctx, sx, midY - 8, 22, 16, 4, Theme.ACCENTS[i]);
+                        if (i == sel) Gfx.rrect(ctx, sx - 2, midY - 10, 26, 20, 6, 0xFFFFFFFF);
+                        Gfx.rrectGrad(ctx, sx, midY - 8, 22, 16, 5, Gfx.lighten(Theme.ACCENTS[i], 0.25f), Gfx.darken(Theme.ACCENTS[i], 0.15f));
                     }
                 }
                 case 7 -> {
-                    boolean on = r.getB.getAsBoolean();
-                    int px = r.x + r.w - 20, py = midY - 6;
-                    Gfx.rrect(ctx, px, py, 12, 12, 6, 0xFF54428A);
-                    if (on) Gfx.rrect(ctx, px + 3, py + 3, 6, 6, 3, accent);
+                    float on = anim("c" + current.ordinal() + "_" + ri, r.getB.getAsBoolean() ? 1f : 0f, dt);
+                    int px = r.x + r.w - 22, py = midY - 7;
+                    Gfx.rrectGrad(ctx, px, py, 14, 14, 7, 0xFF4B3A82, 0xFF2C1F58);
+                    if (on > 0.02f) {
+                        Gfx.glow(ctx, px + 3, py + 3, 8, 8, 4, accent & 0xFFFFFF, (int) (0x50 * on));
+                        Gfx.rrect(ctx, px + 3, py + 3, 8, 8, 4, Gfx.argb((int) (255 * on), accent));
+                    }
                 }
                 case 8 -> {
                     String l = "FPS", v = "240";
-                    int pw = textRenderer.getWidth(l) + textRenderer.getWidth(v) + 18;
-                    Gfx.panel(ctx, r.x + 10, r.y + 6, pw, 16, accent, true);
-                    ctx.drawText(textRenderer, l, r.x + 16, r.y + 10, accent, Theme.shadow);
-                    ctx.drawText(textRenderer, v, r.x + 22 + textRenderer.getWidth(l), r.y + 10, Theme.TEXT, Theme.shadow);
+                    int pw = tw(l) + tw(v) + 20;
+                    Gfx.panel(ctx, r.x + 12, r.y + 6, pw, 17, accent, true);
+                    Fonts.draw(ctx, textRenderer, l, r.x + 20, r.y + 10, accent, Theme.shadow);
+                    Fonts.draw(ctx, textRenderer, v, r.x + 26 + tw(l), r.y + 10, Theme.TEXT, Theme.shadow);
                 }
                 default -> {}
             }
@@ -346,8 +408,8 @@ public class ReefScreen extends Screen {
 
     // ---------------- per-module options ----------------
     private int[] modalBox() {
-        int h = (optionsFor instanceof HudModule) ? 138 : 78;
-        return new int[] { (width - 230) / 2, (height - h) / 2, 230, h };
+        int h = (optionsFor instanceof HudModule) ? 172 : 84;
+        return new int[] { (width - 240) / 2, (height - h) / 2, 240, h };
     }
 
     private void renderModal(DrawContext ctx, int mx, int my) {
@@ -355,42 +417,61 @@ public class ReefScreen extends Screen {
         int[] b = modalBox();
         int x0 = b[0], y0 = b[1];
         ctx.fill(0, 0, width, height, 0x99000000);
-        Gfx.rrect(ctx, x0 - 1, y0 - 1, b[2] + 2, b[3] + 2, 8, (accent & 0xFFFFFF) | 0x66000000);
-        Gfx.rrect(ctx, x0, y0, b[2], b[3], 7, 0xF01B0F36);
-        ctx.drawText(textRenderer, Text.literal(optionsFor.name).formatted(Formatting.BOLD), x0 + 12, y0 + 10, 0xFFFFFFFF, false);
-        ctx.drawText(textRenderer, textRenderer.trimToWidth(optionsFor.description, b[2] - 24), x0 + 12, y0 + 24, Theme.DIM, false);
+        Gfx.shadow(ctx, x0, y0, b[2], b[3], 9, 0x55);
+        Gfx.glow(ctx, x0, y0, b[2], b[3], 9, accent & 0xFFFFFF, 0x40);
+        Gfx.rrectGrad(ctx, x0, y0, b[2], b[3], 9, 0xF2281658, 0xF2120A2C);
+        ctx.fill(x0 + 9, y0 + 1, x0 + b[2] - 9, y0 + 2, 0x34FFFFFF);
+        Fonts.drawBold(ctx, textRenderer, optionsFor.name, x0 + 14, y0 + 10, 0xFFFFFFFF, true);
+        txt(ctx, Fonts.trim(textRenderer, optionsFor.description, b[2] - 28), x0 + 14, y0 + 25, Theme.DIM);
 
         int by;
         if (optionsFor instanceof HudModule h) {
             // show background
-            Gfx.rrect(ctx, x0 + 12, y0 + 40, b[2] - 24, 22, 5, 0x70402480);
-            ctx.drawText(textRenderer, "Show background", x0 + 22, y0 + 47, Theme.TEXT, false);
-            int pw = 24, ph = 12, px = x0 + b[2] - 12 - pw - 8, py = y0 + 45;
-            Gfx.rrect(ctx, px, py, pw, ph, 6, h.bg ? accent : 0xFF54428A);
-            Gfx.rrect(ctx, h.bg ? px + pw - ph + 1 : px + 1, py + 1, ph - 2, ph - 2, 5, 0xFFFFFFFF);
+            Gfx.rrectGrad(ctx, x0 + 12, y0 + 42, 216, 22, 6, 0x66342068, 0x5C22134A);
+            txs(ctx, "Show background", x0 + 22, y0 + 49, Theme.TEXT);
+            drawSwitch(ctx, x0 + 12 + 216 - 34, y0 + 46, h.bg ? 1f : 0f);
+            // size
+            Gfx.rrectGrad(ctx, x0 + 12, y0 + 70, 216, 22, 6, 0x66342068, 0x5C22134A);
+            txs(ctx, "Size", x0 + 22, y0 + 77, Theme.TEXT);
+            int tx = x0 + 76, my2 = y0 + 81;
+            double v = (h.scale - 0.5) / 1.5;
+            Gfx.rrectGrad(ctx, tx, my2 - 3, 100, 6, 3, 0xFF170E34, 0xFF2C1F52);
+            Gfx.rrectGrad(ctx, tx, my2 - 3, Math.max(6, (int) (100 * v)), 6, 3, Gfx.lighten(accent, 0.25f), accent);
+            int kx = tx + (int) (90 * v);
+            Gfx.rrect(ctx, kx, my2 - 4, 10, 10, 5, 0x44000000);
+            Gfx.rrectGrad(ctx, kx, my2 - 5, 10, 10, 5, 0xFFFFFFFF, 0xFFD8CEF5);
+            String pct = Math.round(h.scale * 100) + "%";
+            txt(ctx, pct, x0 + 12 + 216 - 8 - tw(pct), y0 + 77, Theme.DIM);
             // colour
-            ctx.drawText(textRenderer, "Colour", x0 + 12, y0 + 68, Theme.TEXT, false);
+            txt(ctx, "Colour", x0 + 14, y0 + 100, Theme.DIM);
             for (int i = 0; i < 6; i++) {
                 int sx = x0 + 12 + i * 36;
                 boolean sel = (h.colorIdx + 1) == i;
-                if (sel) Gfx.rrect(ctx, sx - 2, y0 + 78, 34, 20, 5, 0xFFFFFFFF);
+                if (sel) Gfx.rrect(ctx, sx - 2, y0 + 112, 34, 20, 6, 0xFFFFFFFF);
                 if (i == 0) {
-                    Gfx.rrect(ctx, sx, y0 + 80, 30, 16, 4, 0xFF54428A);
-                    ctx.drawText(textRenderer, "Auto", sx + (30 - textRenderer.getWidth("Auto")) / 2, y0 + 84, 0xFFFFFFFF, false);
+                    Gfx.rrectGrad(ctx, sx, y0 + 114, 30, 16, 5, 0xFF54428A, 0xFF30225E);
+                    ctr(ctx, "Auto", sx + 15, y0 + 118, 0xFFFFFFFF);
                 } else {
-                    Gfx.rrect(ctx, sx, y0 + 80, 30, 16, 4, Theme.ACCENTS[i - 1]);
+                    Gfx.rrectGrad(ctx, sx, y0 + 114, 30, 16, 5, Gfx.lighten(Theme.ACCENTS[i - 1], 0.25f), Gfx.darken(Theme.ACCENTS[i - 1], 0.15f));
                 }
             }
-            by = y0 + 108;
-            boolean hr = in(mx, my, x0 + 12, by, 100, 18);
-            Gfx.rrect(ctx, x0 + 12, by, 100, 18, 5, hr ? 0xFF442A80 : 0xFF2D1858);
-            ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Reset position"), x0 + 62, by + 5, 0xFFFFFFFF);
+            by = y0 + 142;
+            boolean hr = in(mx, my, x0 + 12, by, 110, 20);
+            Gfx.rrectGrad(ctx, x0 + 12, by, 110, 20, 7, hr ? 0xFF4B3A82 : 0xFF3A2B66, 0xFF24174A);
+            ctr(ctx, "Reset position", x0 + 12 + 55, by + 6, 0xFFFFFFFF);
         } else {
-            by = y0 + 50;
+            by = y0 + 54;
         }
-        boolean hc = in(mx, my, x0 + b[2] - 72, by, 60, 18);
-        Gfx.rrect(ctx, x0 + b[2] - 72, by, 60, 18, 5, hc ? (accent | 0xFF000000) : ((accent & 0xFFFFFF) | 0xAA000000));
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Done"), x0 + b[2] - 42, by + 5, 0xFFFFFFFF);
+        boolean hc = in(mx, my, x0 + b[2] - 82, by, 70, 20);
+        Gfx.glow(ctx, x0 + b[2] - 82, by, 70, 20, 7, accent & 0xFFFFFF, 0x30);
+        Gfx.rrectGrad(ctx, x0 + b[2] - 82, by, 70, 20, 7, Gfx.lighten(accent, hc ? 0.35f : 0.2f), Gfx.darken(accent, 0.25f));
+        ctr(ctx, "Done", x0 + b[2] - 47, by + 6, 0xFFFFFFFF);
+    }
+
+    private void setModalSize(double mx) {
+        int[] b = modalBox();
+        double v = Math.max(0, Math.min(1, (mx - (b[0] + 76)) / 100.0));
+        ((HudModule) optionsFor).scale = Math.round((0.5f + (float) v * 1.5f) * 20f) / 20f;   // steps of 5%
     }
 
     private void clickModal(double mx, double my) {
@@ -399,35 +480,39 @@ public class ReefScreen extends Screen {
         if (!in(mx, my, x0, y0, b[2], b[3])) { optionsFor = null; Config.save(); return; }
         int by;
         if (optionsFor instanceof HudModule h) {
-            if (in(mx, my, x0 + 12, y0 + 40, b[2] - 24, 22)) { h.bg = !h.bg; Config.save(); return; }
+            if (in(mx, my, x0 + 12, y0 + 42, 216, 22)) { h.bg = !h.bg; Config.save(); return; }
+            if (in(mx, my, x0 + 70, y0 + 70, 112, 22)) { modalSliding = true; setModalSize(mx); return; }
             for (int i = 0; i < 6; i++) {
-                if (in(mx, my, x0 + 12 + i * 36, y0 + 80, 30, 16)) { h.colorIdx = i - 1; Config.save(); return; }
+                if (in(mx, my, x0 + 12 + i * 36, y0 + 114, 30, 16)) { h.colorIdx = i - 1; Config.save(); return; }
             }
-            by = y0 + 108;
-            if (in(mx, my, x0 + 12, by, 100, 18)) { h.x = h.defX; h.y = h.defY; Config.save(); return; }
+            by = y0 + 142;
+            if (in(mx, my, x0 + 12, by, 110, 20)) { h.x = h.defX; h.y = h.defY; h.scale = 1f; Config.save(); return; }
         } else {
-            by = y0 + 50;
+            by = y0 + 54;
         }
-        if (in(mx, my, x0 + b[2] - 72, by, 60, 18)) { optionsFor = null; Config.save(); }
+        if (in(mx, my, x0 + b[2] - 82, by, 70, 20)) { optionsFor = null; Config.save(); }
     }
 
     // ---------------- edit HUD mode ----------------
     private void renderEdit(DrawContext ctx, int mx, int my) {
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Drag your HUD panels where you want them"), width / 2, 12, 0xFFFFFFFF);
+        ctr(ctx, "Drag a panel to move it  -  scroll over a panel to make it bigger or smaller", width / 2, 12, 0xFFFFFFFF);
         for (HudModule h : Modules.hud()) {
             if (!h.enabled) continue;
-            int c = (h == dragging) ? 0xFFFFFFFF : (Theme.accent() & 0xFFFFFF) | 0xCC000000;
-            ctx.fill(h.x - 1, h.y - 1, h.x + h.w + 1, h.y, c);
-            ctx.fill(h.x - 1, h.y + h.h, h.x + h.w + 1, h.y + h.h + 1, c);
-            ctx.fill(h.x - 1, h.y, h.x, h.y + h.h, c);
-            ctx.fill(h.x + h.w, h.y, h.x + h.w + 1, h.y + h.h, c);
-            int ty = h.y >= 11 ? h.y - 10 : h.y + h.h + 2;
-            ctx.drawText(textRenderer, h.name, h.x, ty, 0xFFCFEFF2, true);
+            int c = (h == dragging) ? 0xFFFFFFFF : Gfx.argb(0xCC, Theme.accent());
+            int sw = h.sw(), sh = h.sh();
+            ctx.fill(h.x - 1, h.y - 1, h.x + sw + 1, h.y, c);
+            ctx.fill(h.x - 1, h.y + sh, h.x + sw + 1, h.y + sh + 1, c);
+            ctx.fill(h.x - 1, h.y, h.x, h.y + sh, c);
+            ctx.fill(h.x + sw, h.y, h.x + sw + 1, h.y + sh, c);
+            String tag = h.name + "  " + Math.round(h.eff() * 100) + "%";
+            int ty = h.y >= 12 ? h.y - 11 : h.y + sh + 2;
+            Fonts.draw(ctx, textRenderer, tag, h.x, ty, 0xFFE9E0FF, true);
         }
-        int bx = width / 2 - 45, by = height - 32;
-        boolean hov = in(mx, my, bx, by, 90, 22);
-        Gfx.rrect(ctx, bx, by, 90, 22, 6, hov ? (Theme.accent() | 0xFF000000) : (Theme.accent() & 0xFFFFFF) | 0xAA000000);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Back to menu"), width / 2, by + 7, 0xFFFFFFFF);
+        int bx = width / 2 - 48, by = height - 34;
+        boolean hov = in(mx, my, bx, by, 96, 22);
+        Gfx.glow(ctx, bx, by, 96, 22, 7, Theme.accent() & 0xFFFFFF, 0x30);
+        Gfx.rrectGrad(ctx, bx, by, 96, 22, 7, Gfx.lighten(Theme.accent(), hov ? 0.35f : 0.2f), Gfx.darken(Theme.accent(), 0.25f));
+        ctr(ctx, "Back to menu", width / 2, by + 7, 0xFFFFFFFF);
     }
 
     // ---------------- input ----------------
@@ -438,7 +523,7 @@ public class ReefScreen extends Screen {
         layout();
 
         if (edit) {
-            if (in(mx, my, width / 2 - 45, height - 32, 90, 22)) { edit = false; Config.save(); return true; }
+            if (in(mx, my, width / 2 - 48, height - 34, 96, 22)) { edit = false; Config.save(); return true; }
             for (int i = Modules.hud().size() - 1; i >= 0; i--) {
                 HudModule h = Modules.hud().get(i);
                 if (h.enabled && h.contains(mx, my)) {
@@ -455,7 +540,7 @@ public class ReefScreen extends Screen {
         for (int i = 0; i < secs.length; i++) {
             if (in(mx, my, wx + 8, railY(i), RAIL - 16, railStep() - 2)) { current = secs[i]; scroll = 0; return true; }
         }
-        if (in(mx, my, wx + ww - 76, wy + 10, 66, 16)) { edit = true; return true; }
+        if (in(mx, my, editX(), editY(), 72, 18)) { edit = true; return true; }
 
         if (my < cy() || my >= cy() + ch()) return true;
 
@@ -500,19 +585,20 @@ public class ReefScreen extends Screen {
     @Override
     public boolean mouseDragged(Click click, double offsetX, double offsetY) {
         if (edit && dragging != null) {
-            dragging.x = Math.max(0, Math.min(width - dragging.w, (int) click.x() - dragDX));
-            dragging.y = Math.max(0, Math.min(height - dragging.h, (int) click.y() - dragDY));
+            dragging.x = Math.max(0, Math.min(width - dragging.sw(), (int) click.x() - dragDX));
+            dragging.y = Math.max(0, Math.min(height - dragging.sh(), (int) click.y() - dragDY));
             return true;
         }
+        if (modalSliding && optionsFor instanceof HudModule) { setModalSize(click.x()); return true; }
         if (draggingRow != null) { setRowSlider(draggingRow, click.x()); return true; }
         return super.mouseDragged(click, offsetX, offsetY);
     }
 
     @Override
     public boolean mouseReleased(Click click) {
-        if (dragging != null || draggingRow != null) {
+        if (dragging != null || draggingRow != null || modalSliding) {
             if (draggingRow != null) Visuals.save();
-            draggingRow = null; dragging = null;
+            draggingRow = null; dragging = null; modalSliding = false;
             Config.save();
             return true;
         }
@@ -521,7 +607,19 @@ public class ReefScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        if (!edit && optionsFor == null) {
+        if (edit) {
+            for (int i = Modules.hud().size() - 1; i >= 0; i--) {
+                HudModule h = Modules.hud().get(i);
+                if (h.enabled && h.contains(mouseX, mouseY)) {
+                    float s = h.scale + (float) verticalAmount * 0.05f;
+                    h.scale = Math.round(Math.max(0.5f, Math.min(2f, s)) * 20f) / 20f;
+                    Config.save();
+                    return true;
+                }
+            }
+            return true;
+        }
+        if (optionsFor == null) {
             scroll = (int) Math.max(0, Math.min(maxScroll, scroll - verticalAmount * 16));
             return true;
         }

@@ -1,5 +1,6 @@
 package com.reefcore.mods;
 
+import com.reefcore.Fonts;
 import com.reefcore.Gfx;
 import com.reefcore.ReefMod;
 import com.reefcore.Section;
@@ -60,11 +61,11 @@ public final class Utility {
                 lines.add(n + (amp > 1 ? " " + amp : "") + "  " + t);
             }
             int maxW = 0;
-            for (String s : lines) maxW = Math.max(maxW, mc.textRenderer.getWidth(s));
+            for (String s : lines) maxW = Math.max(maxW, Fonts.width(mc.textRenderer, s));
             w = maxW + 14; h = lines.size() * 11 + 6;
             Gfx.panel(ctx, x, y, w, h, accent(), bg);
             for (int i = 0; i < lines.size(); i++)
-                ctx.drawText(mc.textRenderer, lines.get(i), x + 7, y + 4 + i * 11, Theme.TEXT, Theme.shadow);
+                Fonts.draw(ctx, mc.textRenderer, lines.get(i), x + 7, y + 4 + i * 11, Theme.TEXT, Theme.shadow);
         }
     }
 

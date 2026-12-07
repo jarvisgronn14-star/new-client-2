@@ -47,7 +47,16 @@ public class ReefMod implements ClientModInitializer {
                     if (mc.player == null || mc.world == null || mc.options.hudHidden) return;
                     for (HudModule h : Modules.hud()) {
                         if (!h.enabled) continue;
+                        // Draw the panel at the origin inside a scaled, moved coordinate space, then put it back.
+                        int ox = h.x, oy = h.y;
+                        var m = ctx.getMatrices();
+                        m.pushMatrix();
+                        m.translate((float) ox, (float) oy);
+                        float sc = h.eff();
+                        m.scale(sc, sc);
+                        h.x = 0; h.y = 0;
                         try { h.render(ctx, mc); } catch (Exception ignored) {}
+                        finally { h.x = ox; h.y = oy; m.popMatrix(); }
                     }
                 });
 

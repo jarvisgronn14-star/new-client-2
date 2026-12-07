@@ -10,6 +10,8 @@ public final class Theme {
     public static int opacity = 150;      // HUD panel background alpha, 30..255
     public static boolean shadow = true;  // text shadow on HUD text
     public static int skyIndex = 8;       // menu backdrop
+    public static float hudScale = 1f;    // size of every HUD panel (0.5 - 2.0)
+    public static boolean smoothFont = true;
 
     private Theme() {}
 

@@ -1,5 +1,6 @@
 package com.reefcore.mods;
 
+import com.reefcore.Fonts;
 import com.reefcore.Gfx;
 import com.reefcore.Section;
 import com.reefcore.Theme;
@@ -23,10 +24,10 @@ public abstract class TextHud extends HudModule {
         if (v == null) return;
         String l = label();
         TextRenderer tr = mc.textRenderer;
-        int lw = tr.getWidth(l), vw = tr.getWidth(v);
-        w = lw + vw + 18; h = 16;
+        int lw = Fonts.width(tr, l), vw = Fonts.width(tr, v);
+        w = lw + vw + 20; h = 17;
         Gfx.panel(ctx, x, y, w, h, accentColor(), bg);
-        ctx.drawText(tr, l, x + 6, y + 4, accentColor(), Theme.shadow);
-        ctx.drawText(tr, v, x + 12 + lw, y + 4, Theme.TEXT, Theme.shadow);
+        Fonts.draw(ctx, tr, l, x + 8, y + 4, accentColor(), Theme.shadow);
+        Fonts.draw(ctx, tr, v, x + 14 + lw, y + 4, Theme.TEXT, Theme.shadow);
     }
 }

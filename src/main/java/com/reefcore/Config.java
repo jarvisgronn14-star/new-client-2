@@ -15,13 +15,15 @@ public final class Config {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("reefcore.json");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    public static class Entry { public boolean enabled; public int x, y; public boolean bg = true; public int color = -1; }
+    public static class Entry { public boolean enabled; public int x, y; public boolean bg = true; public int color = -1; public float scale = 1f; }
     public static class Root {
         public Map<String, Entry> modules = new LinkedHashMap<>();
         public int accent = 0;
         public int opacity = 150;
         public boolean shadow = true;
         public int sky = 8;
+        public float hudScale = 1f;
+        public boolean smoothFont = true;
     }
 
     private Config() {}
@@ -35,31 +37,33 @@ public final class Config {
             Theme.opacity = Math.max(30, Math.min(255, r.opacity));
             Theme.shadow = r.shadow;
             Theme.skyIndex = Math.max(0, r.sky);
+            Theme.hudScale = Math.max(0.5f, Math.min(2f, r.hudScale));
+            Theme.smoothFont = r.smoothFont;
             if (r.modules == null) return;
             for (Module m : Modules.all()) {
                 Entry e = r.modules.get(m.id);
                 if (e == null) continue;
                 m.enabled = e.enabled;
-                if (m instanceof HudModule h) { h.x = e.x; h.y = e.y; h.bg = e.bg; h.colorIdx = e.color; }
+                if (m instanceof HudModule h) { h.x = e.x; h.y = e.y; h.bg = e.bg; h.colorIdx = e.color; h.scale = Math.max(0.5f, Math.min(2f, e.scale <= 0 ? 1f : e.scale)); }
             }
         } catch (Exception ex) {
-            System.err.println("[Apex] Could not load config: " + ex);
+            System.err.println("[Fishlads] Could not load config: " + ex);
         }
     }
 
     public static void save() {
         try {
             Root r = new Root();
-            r.accent = Theme.accentIndex; r.opacity = Theme.opacity; r.shadow = Theme.shadow; r.sky = Theme.skyIndex;
+            r.accent = Theme.accentIndex; r.opacity = Theme.opacity; r.shadow = Theme.shadow; r.sky = Theme.skyIndex; r.hudScale = Theme.hudScale; r.smoothFont = Theme.smoothFont;
             for (Module m : Modules.all()) {
                 Entry e = new Entry();
                 e.enabled = m.enabled;
-                if (m instanceof HudModule h) { e.x = h.x; e.y = h.y; e.bg = h.bg; e.color = h.colorIdx; }
+                if (m instanceof HudModule h) { e.x = h.x; e.y = h.y; e.bg = h.bg; e.color = h.colorIdx; e.scale = h.scale; }
                 r.modules.put(m.id, e);
             }
             Files.writeString(FILE, GSON.toJson(r));
         } catch (Exception ex) {
-            System.err.println("[Apex] Could not save config: " + ex);
+            System.err.println("[Fishlads] Could not save config: " + ex);
         }
     }
 }

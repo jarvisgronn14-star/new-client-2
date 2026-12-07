@@ -42,13 +42,13 @@ public final class Sky {
 
     // ---------------- drawing helpers ----------------
     private static void circle(DrawContext c, int cx, int cy, int r, int color) {
-        Gfx.rrect(c, cx - r, cy - r, r * 2, r * 2, r, color);
+        Gfx.rrectFast(c, cx - r, cy - r, r * 2, r * 2, r, color);
     }
 
     private static void cloud(DrawContext c, int x, int y, float u, int col) {
-        Gfx.rrect(c, x, y, (int) (60 * u), (int) (14 * u), (int) (7 * u), col);
-        Gfx.rrect(c, x + (int) (12 * u), y - (int) (8 * u), (int) (30 * u), (int) (16 * u), (int) (8 * u), col);
-        Gfx.rrect(c, x + (int) (32 * u), y - (int) (5 * u), (int) (26 * u), (int) (13 * u), (int) (6 * u), col);
+        Gfx.rrectFast(c, x, y, (int) (60 * u), (int) (14 * u), (int) (7 * u), col);
+        Gfx.rrectFast(c, x + (int) (12 * u), y - (int) (8 * u), (int) (30 * u), (int) (16 * u), (int) (8 * u), col);
+        Gfx.rrectFast(c, x + (int) (32 * u), y - (int) (5 * u), (int) (26 * u), (int) (13 * u), (int) (6 * u), col);
     }
 
     private static void clouds(DrawContext c, int W, int H, float t, int col, int n, float topFrac) {
@@ -72,8 +72,8 @@ public final class Sky {
     }
 
     private static void hills(DrawContext c, int W, int H, int col1, int col2) {
-        Gfx.rrect(c, -(int) (W * 0.1f), (int) (H * 0.84f), (int) (W * 0.7f), (int) (H * 0.4f), (int) (H * 0.2f), col1);
-        Gfx.rrect(c, (int) (W * 0.4f), (int) (H * 0.88f), (int) (W * 0.8f), (int) (H * 0.4f), (int) (H * 0.2f), col2);
+        Gfx.rrectFast(c, -(int) (W * 0.1f), (int) (H * 0.84f), (int) (W * 0.7f), (int) (H * 0.4f), (int) (H * 0.2f), col1);
+        Gfx.rrectFast(c, (int) (W * 0.4f), (int) (H * 0.88f), (int) (W * 0.8f), (int) (H * 0.4f), (int) (H * 0.2f), col2);
     }
 
     private static void glowBody(DrawContext c, int cx, int cy, int r, int rgb, int core) {

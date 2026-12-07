@@ -1,5 +1,6 @@
 package com.reefcore.mods;
 
+import com.reefcore.Fonts;
 import com.reefcore.Gfx;
 import com.reefcore.Section;
 import com.reefcore.Theme;
@@ -86,7 +87,7 @@ public final class Combat {
         @Override public void render(DrawContext ctx, MinecraftClient mc) {
             float p = Math.max(0f, Math.min(1f, mc.player.getAttackCooldownProgress(0f)));
             Gfx.panel(ctx, x, y, w, h, accent(), bg);
-            ctx.drawText(mc.textRenderer, "ATK", x + 6, y + 3, accent(), Theme.shadow);
+            Fonts.draw(ctx, mc.textRenderer, "ATK", x + 6, y + 3, accent(), Theme.shadow);
             int bx = x + 28, bw = w - 34;
             ctx.fill(bx, y + 4, bx + bw, y + 10, 0xFF10262F);
             ctx.fill(bx, y + 4, bx + (int) (bw * p), y + 10, p >= 1f ? 0xFF5AD06A : accent());
@@ -153,10 +154,10 @@ public final class Combat {
             }
             if (name == null || now - seen > 1500) return;
             String hpTxt = String.format("%.1f/%.0f", hp, max);
-            w = Math.max(110, mc.textRenderer.getWidth(name) + mc.textRenderer.getWidth(hpTxt) + 24); h = 26;
+            w = Math.max(110, Fonts.width(mc.textRenderer, name) + Fonts.width(mc.textRenderer, hpTxt) + 24); h = 26;
             Gfx.panel(ctx, x, y, w, h, accent(), bg);
-            ctx.drawText(mc.textRenderer, name, x + 6, y + 4, Theme.TEXT, Theme.shadow);
-            ctx.drawText(mc.textRenderer, hpTxt, x + w - 6 - mc.textRenderer.getWidth(hpTxt), y + 4, Theme.DIM, Theme.shadow);
+            Fonts.draw(ctx, mc.textRenderer, name, x + 6, y + 4, Theme.TEXT, Theme.shadow);
+            Fonts.draw(ctx, mc.textRenderer, hpTxt, x + w - 6 - Fonts.width(mc.textRenderer, hpTxt), y + 4, Theme.DIM, Theme.shadow);
             float r = Math.max(0f, Math.min(1f, hp / max));
             int barW = w - 12;
             ctx.fill(x + 6, y + 16, x + 6 + barW, y + 21, 0xFF10262F);
@@ -218,8 +219,8 @@ public final class Combat {
         private void key(DrawContext ctx, MinecraftClient mc, int kx, int ky, int kw, int kh, String label, KeyBinding kb) {
             boolean down = kb.isPressed();
             Gfx.rrect(ctx, kx, ky, kw, kh, 3, down ? accent() : Theme.panelBg());
-            int tw = mc.textRenderer.getWidth(label);
-            ctx.drawText(mc.textRenderer, label, kx + (kw - tw) / 2, ky + (kh - 8) / 2 + 1, down ? 0xFF0B0D12 : Theme.TEXT, false);
+            int tw = Fonts.width(mc.textRenderer, label);
+            Fonts.draw(ctx, mc.textRenderer, label, kx + (kw - tw) / 2, ky + (kh - 8) / 2 + 1, down ? 0xFF0B0D12 : Theme.TEXT, false);
         }
 
         @Override public void render(DrawContext ctx, MinecraftClient mc) {
@@ -280,7 +281,7 @@ public final class Combat {
                 int ix = x + 5 + i * 23;
                 ctx.drawItem(icons[i], ix, y + 1);
                 String t = String.valueOf(n);
-                ctx.drawText(mc.textRenderer, t, ix + 8 - mc.textRenderer.getWidth(t) / 2, y + 19, n > 0 ? Theme.TEXT : Theme.DIM, Theme.shadow);
+                Fonts.draw(ctx, mc.textRenderer, t, ix + 8 - Fonts.width(mc.textRenderer, t) / 2, y + 19, n > 0 ? Theme.TEXT : Theme.DIM, Theme.shadow);
             }
         }
     }
