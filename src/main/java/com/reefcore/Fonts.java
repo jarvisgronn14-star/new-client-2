@@ -1,11 +1,12 @@
 package com.reefcore;
 
 import com.google.gson.JsonObject;
-import net.minecraft.client.MinecraftClient;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Formatting;
 
 /**
@@ -22,14 +23,12 @@ public final class Fonts {
     private static Style style() {
         if (!Theme.smoothFont) return Style.EMPTY;
         if (!tried) {
-            MinecraftClient mc = MinecraftClient.getInstance();
-            if (mc.world == null) return Style.EMPTY;   // try again once a world is loaded
             tried = true;
             try {
                 JsonObject o = new JsonObject();
                 o.addProperty("text", "");
                 o.addProperty("font", "reefclient:ui");
-                Text t = Text.Serialization.fromJson(o.toString(), mc.world.getRegistryManager());
+                Text t = TextCodecs.CODEC.parse(JsonOps.INSTANCE, o).result().orElse(null);
                 if (t != null) fontStyle = t.getStyle();
             } catch (Throwable ignored) {}
         }
