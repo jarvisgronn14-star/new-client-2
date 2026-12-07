@@ -48,7 +48,6 @@ public final class Visuals {
     public static void preset(int n) {
         var o = MinecraftClient.getInstance().options;
         if (n == 0) {
-            setEnum(o.getGraphicsMode(), "FAST");
             setEnum(o.getParticles(), "MINIMAL");
             o.getViewDistance().setValue(8);
             o.getEntityShadows().setValue(false);
@@ -56,7 +55,6 @@ public final class Visuals {
             o.getBiomeBlendRadius().setValue(1);
             o.getMaxFps().setValue(260);
         } else if (n == 1) {
-            setEnum(o.getGraphicsMode(), "FANCY");
             setEnum(o.getParticles(), "ALL");
             o.getViewDistance().setValue(12);
             o.getEntityShadows().setValue(true);
@@ -64,7 +62,6 @@ public final class Visuals {
             o.getBiomeBlendRadius().setValue(2);
             o.getMaxFps().setValue(144);
         } else {
-            setEnum(o.getGraphicsMode(), "FANCY");
             setEnum(o.getParticles(), "ALL");
             o.getViewDistance().setValue(24);
             o.getEntityShadows().setValue(true);

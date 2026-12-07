@@ -117,7 +117,6 @@ public class ReefScreen extends Screen {
                 buttonRow("Balanced  (good looks, steady FPS)", "APPLY", () -> { Visuals.preset(1); Visuals.save(); });
                 buttonRow("Cinematic  (far distance, full effects)", "APPLY", () -> { Visuals.preset(2); Visuals.save(); });
                 header("Quality");
-                cycleRow("Graphics", () -> Visuals.enumName(o.getGraphicsMode()), () -> { Visuals.cycle(o.getGraphicsMode()); Visuals.save(); });
                 cycleRow("Particles", () -> Visuals.enumName(o.getParticles()), () -> { Visuals.cycle(o.getParticles()); Visuals.save(); });
                 toggleRow("View bobbing", () -> o.getBobView().getValue(), v -> o.getBobView().setValue(v));
                 toggleRow("Entity shadows", () -> o.getEntityShadows().getValue(), v -> o.getEntityShadows().setValue(v));
