@@ -1,0 +1,56 @@
+name: Build Reef Client
+
+on:
+  push:
+  workflow_dispatch:   # lets you press "Run workflow" manually
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Look up the correct Fabric versions
+        run: |
+          MC=1.21.11
+          UA="reef-client-build"
+          YARN=$(curl -fsS -A "$UA" "https://meta.fabricmc.net/v2/versions/yarn/$MC" | jq -r '.[0].version')
+          LOADER=$(curl -fsS -A "$UA" "https://meta.fabricmc.net/v2/versions/loader" | jq -r '[.[] | select(.stable)][0].version')
+          FAPI_JSON=$(curl -fsS -A "$UA" -G "https://api.modrinth.com/v2/project/fabric-api/version" \
+            --data-urlencode "game_versions=[\"$MC\"]" --data-urlencode 'loaders=["fabric"]')
+          FAPI=$(echo "$FAPI_JSON" | jq -r '.[0].version_number')
+          FAPI_URL=$(echo "$FAPI_JSON" | jq -r '.[0].files[0].url')
+          LOOM=$(curl -fsS -A "$UA" "https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml" \
+            | grep -oE '<version>[0-9]+\.[0-9]+-SNAPSHOT' | sed 's/<version>//' | sort -V | tail -1)
+          echo "yarn=$YARN loader=$LOADER fabric-api=$FAPI loom=$LOOM"
+
+          [ -n "$YARN" ]   && [ "$YARN" != null ]   && sed -i "s/^yarn_mappings=.*/yarn_mappings=$YARN/" gradle.properties
+          [ -n "$LOADER" ] && [ "$LOADER" != null ] && sed -i "s/^loader_version=.*/loader_version=$LOADER/" gradle.properties
+          [ -n "$FAPI" ]   && [ "$FAPI" != null ]   && sed -i "s/^fabric_version=.*/fabric_version=$FAPI/" gradle.properties
+          [ -n "$LOOM" ] && sed -i "s/id 'fabric-loom' version '[^']*'/id 'fabric-loom' version '$LOOM'/" build.gradle
+          echo "FAPI_URL=$FAPI_URL" >> "$GITHUB_ENV"
+          cat gradle.properties
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current
+
+      - name: Build the mod
+        run: gradle build --no-daemon
+
+      - name: Collect jars
+        run: |
+          mkdir -p out
+          cp $(ls build/libs/*.jar | grep -v -- '-sources') out/
+          curl -fsSL -A "reef-client-build" "$FAPI_URL" -o out/fabric-api.jar || true
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reef-client-mod
+          path: out/*.jar
