@@ -105,15 +105,15 @@ public class ReefScreen extends Screen {
     private int cw() { return Math.max(150, ww - RAIL - 20); }
     private int columns() { return cw() >= 520 ? 3 : (cw() >= 330 ? 2 : 1); }
     private int ch() { return wh - 42 - 8; }
-    private int railStep() { return Math.max(14, Math.min(22, (wh - 50) / Section.values().length)); }
-    private int railY(int i) { return wy + 78 + i * railStep(); }
+    private int railStep() { return Math.max(13, Math.min(19, (wh - 50) / Section.values().length)); }
+    private int railY(int i) { return wy + 74 + i * railStep(); }
     private int editX() { return wx + ww - 228; }
     private int editY() { return wy + 9; }
 
     // ---------------- module tiles ----------------
     private void buildTiles() {
         tiles.clear();
-        int cols = columns(), gap = 8, th = 54, tw = (cw() - gap * (cols - 1)) / cols;
+        int cols = columns(), gap = 5, th = 46, tw = (cw() - gap * (cols - 1)) / cols;
         for (Module m : Modules.bySection(current)) {
             if (!moduleSearch.isBlank()) {
                 String q = moduleSearch.toLowerCase();
@@ -132,7 +132,7 @@ public class ReefScreen extends Screen {
             t.w = tw; t.h = th;
             if (t.m instanceof HudModule) {
                 t.ow = tw("Options"); t.oh = 10;
-                t.ox = t.x + t.w - 48; t.oy = t.y + 39;
+                t.ox = t.x + t.w - 46; t.oy = t.y + 33;
             } else { t.ow = 0; t.oh = 0; }
         }
     }
@@ -346,7 +346,7 @@ public class ReefScreen extends Screen {
             if (on > 0.02f) Gfx.rrect(ctx, t.x + 1, t.y + 8, 2, t.h - 16, 1, Gfx.argb((int) (255 * on), accent));
 
             // icon badge
-            int bx = t.x + 9, by = t.y + 13, bs = 27;
+            int bx = t.x + 7, by = t.y + 12, bs = 22;
             int ic = current.color | 0xFF000000;
             if (on > 0.02f) Gfx.glow(ctx, bx, by, bs, bs, 8, current.color & 0xFFFFFF, (int) (0x46 * on));
             Gfx.rrectGrad(ctx, bx, by, bs, bs, 8,
@@ -354,12 +354,12 @@ public class ReefScreen extends Screen {
             ctx.fill(bx + 6, by + 1, bx + bs - 6, by + 2, 0x38FFFFFF);
             ctr(ctx, Gfx.initials(t.m.name), bx + bs / 2, by + 10, Gfx.lerp(0xFFFFFFFF, 0xFF140A2E, on));
 
-            int textX = t.x + 44;
-            int textW = Math.max(42, t.w - 84);
-            txs(ctx, Fonts.trim(textRenderer, t.m.name, textW), textX, t.y + 8, Theme.TEXT);
-            txt(ctx, Fonts.trim(textRenderer, t.m.description, textW), textX, t.y + 21, Theme.DIM);
-            txt(ctx, t.m.enabled ? "ON" : "OFF", textX, t.y + 37, t.m.enabled ? Gfx.lighten(accent, 0.35f) : 0xFF777487);
-            drawSwitch(ctx, t.x + t.w - 33, t.y + 8, on);
+            int textX = t.x + 36;
+            int textW = Math.max(38, t.w - 76);
+            txs(ctx, Fonts.trim(textRenderer, t.m.name, textW), textX, t.y + 5, Theme.TEXT);
+            txt(ctx, Fonts.trim(textRenderer, t.m.description, textW), textX, t.y + 17, Theme.DIM);
+            txt(ctx, t.m.enabled ? "ON" : "OFF", textX, t.y + 30, t.m.enabled ? Gfx.lighten(accent, 0.35f) : 0xFF777487);
+            drawSwitch(ctx, t.x + t.w - 31, t.y + 6, on);
 
             if (t.ow > 0) {
                 boolean ho = in(mx, my, t.ox, t.oy - 1, t.ow, t.oh + 2);
