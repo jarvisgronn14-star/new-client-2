@@ -36,7 +36,7 @@ import java.util.function.Supplier;
 
 /** The Fishlads menu: section rail, module tiles, settings pages, per-module options and an Edit HUD mode. */
 public class ReefScreen extends Screen {
-    private static final int RAIL = 160;
+    private static final int BASE_RAIL = 160;
     private static final Set<String> FAVORITES = new LinkedHashSet<>();
     private static final List<String> RECENT = new ArrayList<>();
 
@@ -101,20 +101,22 @@ public class ReefScreen extends Screen {
 
     // ---------------- layout ----------------
     private void layout() {
-        ww = Math.max(320, Math.min(width - 24, Math.min(1240, (int) (width * 0.82f))));
-        wh = Math.max(260, Math.min(height - 24, Math.min(760, (int) (height * 0.82f))));
+        int margin = Math.min(12, Math.max(2, Math.min(width, height) / 30));
+        ww = Math.max(1, Math.min(width - margin * 2, Math.min(1240, (int) (width * 0.94f))));
+        wh = Math.max(1, Math.min(height - margin * 2, Math.min(760, (int) (height * 0.94f))));
         wx = (width - ww) / 2;
         wy = (height - wh) / 2;
     }
-    private int cx() { return wx + RAIL + 10; }
+    private int railWidth() { return Math.min(BASE_RAIL, Math.max(92, ww / 3)); }
+    private int cx() { return wx + railWidth() + 10; }
     private int cy() { return wy + 68; }
-    private int cw() { return Math.max(1, ww - RAIL - 20); }
+    private int cw() { return Math.max(1, ww - railWidth() - 20); }
     private int columns() { return cw() >= 520 ? 3 : (cw() >= 330 ? 2 : 1); }
     private int ch() { return wh - 68 - 8; }
     private int railStep() {
         // Fit every category inside the rail, including short laptop and windowed layouts.
         int available = Math.max(1, wh - 104);
-        return Math.max(13, Math.min(38, available / Section.values().length));
+        return Math.max(9, Math.min(38, available / Section.values().length));
     }
     private int railY(int i) { return wy + 76 + i * railStep(); }
     private int editX() { return wx + ww - 228; }
@@ -312,16 +314,16 @@ public class ReefScreen extends Screen {
         ctx.fill(wx + 10, wy + 1, wx + ww - 10, wy + 2, 0x34FFFFFF);
 
         // rail
-        Gfx.rrectGrad(ctx, wx, wy, RAIL, wh, 10, 0xF01C1A30, 0xF0141224);
-        ctx.fillGradient(wx + RAIL - 10, wy, wx + RAIL, wy + wh, 0xE4180C38, 0xEA0A0420);
-        ctx.fill(wx + RAIL, wy + 10, wx + RAIL + 1, wy + wh - 10, 0x26FFFFFF);
+        Gfx.rrectGrad(ctx, wx, wy, railWidth(), wh, 10, 0xF01C1A30, 0xF0141224);
+        ctx.fillGradient(wx + railWidth() - 10, wy, wx + railWidth(), wy + wh, 0xE4180C38, 0xEA0A0420);
+        ctx.fill(wx + railWidth(), wy + 10, wx + railWidth() + 1, wy + wh - 10, 0x26FFFFFF);
         Fonts.drawBold(ctx, textRenderer, "FISHLAD", wx + 20, wy + 18, 0xFFFFFFFF, true);
         txt(ctx, "CLIENT  /  1.0", wx + 20, wy + 35, Gfx.lighten(accent, 0.2f));
         txt(ctx, "FEATURES", wx + 20, wy + 56, Theme.DIM);
-        ctx.fill(wx + 20, wy + 68, wx + RAIL - 20, wy + 69, 0x28FFFFFF);
+        ctx.fill(wx + 20, wy + 68, wx + railWidth() - 20, wy + 69, 0x28FFFFFF);
 
         Section[] secs = Section.values();
-        int step = railStep(), ih = step - 3, iw = RAIL - 20;
+        int step = railStep(), ih = step - 3, iw = railWidth() - 20;
         for (int i = 0; i < secs.length; i++) {
             Section s = secs[i];
             boolean sel = s == current;
@@ -331,7 +333,7 @@ public class ReefScreen extends Screen {
             if (hv > 0.02f) Gfx.rrectGrad(ctx, wx + 10, iy, iw, ih, 6, Gfx.argb((int) (sel ? 0x58 : 0x30 * hv), s.color), Gfx.argb((int) (sel ? 0x22 : 0x14 * hv), s.color));
             if (sel) Gfx.rrect(ctx, wx + 10, iy + 4, 3, ih - 8, 1, s.color);
             drawSectionGlyph(ctx, s, wx + 20, iy + (ih - 14) / 2, Gfx.lerp(0xFFAAA3BE, 0xFFFFFFFF, hv + (sel ? 0.35f : 0f)));
-            Fonts.draw(ctx, textRenderer, s.title, wx + 46, iy + (ih - 10) / 2, sel ? 0xFFFFFFFF : Gfx.lerp(Theme.DIM, 0xFFEDE9F8, hv), false);
+            Fonts.draw(ctx, textRenderer, Fonts.trim(textRenderer, s.title, Math.max(24, railWidth() - 62)), wx + 46, iy + (ih - 10) / 2, sel ? 0xFFFFFFFF : Gfx.lerp(Theme.DIM, 0xFFEDE9F8, hv), false);
         }
 
         // header
@@ -810,7 +812,7 @@ public class ReefScreen extends Screen {
 
         Section[] secs = Section.values();
         for (int i = 0; i < secs.length; i++) {
-            if (in(mx, my, wx + 10, railY(i), RAIL - 20, railStep() - 3)) { current = secs[i]; scroll = 0; searchFocused = false; return true; }
+            if (in(mx, my, wx + 10, railY(i), railWidth() - 20, railStep() - 3)) { current = secs[i]; scroll = 0; searchFocused = false; return true; }
         }
         if (in(mx, my, editX(), editY(), 72, 18)) { edit = true; searchFocused = false; return true; }
         if (current.hasModules() && in(mx, my, cx(), wy + 42, 250, 20)) {
