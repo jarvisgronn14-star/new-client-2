@@ -26,7 +26,8 @@ public class ReefMod implements ClientModInitializer {
     public void onInitializeClient() {
         Modules.init();
         Config.load();
-        WorldRenderEvents.BEFORE_TRANSLUCENT.register(SkyRenderer::render);
+        // Fabric recommends this stage for line-based world overlays such as the star dome.
+        WorldRenderEvents.BEFORE_DEBUG_RENDER.register(SkyRenderer::render);
 
         KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("reefclient", "core"));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
