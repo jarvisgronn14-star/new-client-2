@@ -13,6 +13,8 @@ public final class WorldEffects {
     public static int worldSky = 0;
     public static float skyIntensity = 0.5f;
     public static boolean skyParticles = true;
+    public static boolean skyDomeEnabled = true;
+    public static int skyQuality = 1;
     public static boolean playerFxEnabled = false;
     public static boolean playerFxSelf = true;
     public static int playerFxStyle = 0;
@@ -26,6 +28,7 @@ public final class WorldEffects {
     public static String[] playerFxNames() { return new String[] { "Glass Shimmer", "Prismatic", "Starlight", "Soft Halo" }; }
     public static String[] playerFxColors() { return new String[] { "Ice", "Violet", "Rose", "Aqua", "Gold", "Theme" }; }
     public static int playerFxTint() { return switch (playerFxColor) { case 1 -> 0xFFB68CFF; case 2 -> 0xFFFF78B8; case 3 -> 0xFF62D9FF; case 4 -> 0xFFFFC36A; case 5 -> Theme.accent(); default -> 0xFFBDEEFF; }; }
+    public static String[] skyQualityNames() { return new String[] { "Performance", "Balanced", "Ultra" }; }
     public static int[] colors() { return new int[] { 0xFFB68CFF, 0xFFFF55DD, 0xFF55AAFF, 0xFF55FFAA, 0xFFFFAA44 }; }
 
     public static void tick(MinecraftClient mc) {

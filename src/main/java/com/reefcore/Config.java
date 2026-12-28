@@ -30,6 +30,8 @@ public final class Config {
         public int worldSky = 0;
         public float skyIntensity = 0.5f;
         public boolean skyParticles = true;
+        public boolean skyDomeEnabled = true;
+        public int skyQuality = 1;
         public boolean playerFxEnabled = false;
         public boolean playerFxSelf = true;
         public int playerFxStyle = 0;
@@ -55,6 +57,8 @@ public final class Config {
             WorldEffects.worldSky = Math.max(0, Math.min(9, r.worldSky));
             WorldEffects.skyIntensity = Math.max(0f, Math.min(1f, r.skyIntensity));
             WorldEffects.skyParticles = r.skyParticles;
+            WorldEffects.skyDomeEnabled = r.skyDomeEnabled;
+            WorldEffects.skyQuality = Math.max(0, Math.min(2, r.skyQuality));
             WorldEffects.playerFxEnabled = r.playerFxEnabled;
             WorldEffects.playerFxSelf = r.playerFxSelf;
             WorldEffects.playerFxStyle = Math.max(0, Math.min(3, r.playerFxStyle));
@@ -77,6 +81,7 @@ public final class Config {
             r.accent = Theme.accentIndex; r.opacity = Theme.opacity; r.shadow = Theme.shadow; r.sky = Theme.skyIndex; r.hudScale = Theme.hudScale; r.smoothFont = Theme.smoothFont;
             r.trailEnabled = WorldEffects.trailEnabled; r.trailStyle = WorldEffects.trailStyle; r.trailColor = WorldEffects.trailColor; r.worldSky = WorldEffects.worldSky;
             r.skyIntensity = WorldEffects.skyIntensity; r.skyParticles = WorldEffects.skyParticles;
+            r.skyDomeEnabled = WorldEffects.skyDomeEnabled; r.skyQuality = WorldEffects.skyQuality;
             r.playerFxEnabled = WorldEffects.playerFxEnabled; r.playerFxSelf = WorldEffects.playerFxSelf;
             r.playerFxStyle = WorldEffects.playerFxStyle; r.playerFxColor = WorldEffects.playerFxColor;
             for (Module m : Modules.all()) {

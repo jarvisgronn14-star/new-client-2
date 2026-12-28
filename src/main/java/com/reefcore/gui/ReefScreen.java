@@ -216,6 +216,8 @@ public class ReefScreen extends Screen {
             }
             case SKY -> {
                 header("Live world atmosphere preview");
+                toggleRow("Custom 3D sky dome", () -> WorldEffects.skyDomeEnabled, v -> { WorldEffects.skyDomeEnabled = v; Config.save(); });
+                cycleRow("Starfield quality", () -> WorldEffects.skyQualityNames()[WorldEffects.skyQuality], () -> { WorldEffects.skyQuality = (WorldEffects.skyQuality + 1) % 3; Config.save(); });
                 previewRow();
                 header("World sky - affects the in-game sky, fog and horizon");
                 toggleRow("Ambient sky particles", () -> WorldEffects.skyParticles, v -> { WorldEffects.skyParticles = v; Config.save(); });
@@ -380,6 +382,7 @@ public class ReefScreen extends Screen {
             case UTILITY -> new String[] { "0001000", "0011000", "0110000", "1111111", "0001100", "0011000", "0010000" };
             case VISUALS -> new String[] { "0001000", "0111110", "1100011", "1010101", "1100011", "0111110", "0001000" };
             case TRAILS -> new String[] { "1000000", "0100010", "0010100", "0001000", "0010100", "0100010", "0000001" };
+            case PLAYER_FX -> new String[] { "0011100", "0100010", "1001001", "1011101", "1001001", "0100010", "0011100" };
             case SKY -> new String[] { "0001000", "0101010", "0011100", "1111111", "0011100", "0101010", "0001000" };
             case PACKS -> new String[] { "0011100", "0100010", "1000001", "1010101", "1001001", "0100010", "0011100" };
             case STYLE -> new String[] { "0111110", "1100011", "1010101", "1011101", "1010101", "1100011", "0111110" };
