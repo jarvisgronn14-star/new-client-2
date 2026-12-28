@@ -111,7 +111,11 @@ public class ReefScreen extends Screen {
     private int cw() { return Math.max(1, ww - RAIL - 20); }
     private int columns() { return cw() >= 520 ? 3 : (cw() >= 330 ? 2 : 1); }
     private int ch() { return wh - 68 - 8; }
-    private int railStep() { return Math.max(18, Math.min(38, (wh - 120) / Section.values().length)); }
+    private int railStep() {
+        // Fit every category inside the rail, including short laptop and windowed layouts.
+        int available = Math.max(1, wh - 104);
+        return Math.max(13, Math.min(38, available / Section.values().length));
+    }
     private int railY(int i) { return wy + 76 + i * railStep(); }
     private int editX() { return wx + ww - 228; }
     private int editY() { return wy + 9; }
