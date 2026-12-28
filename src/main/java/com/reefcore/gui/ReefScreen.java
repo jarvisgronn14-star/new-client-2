@@ -47,6 +47,8 @@ public class ReefScreen extends Screen {
 
     private Section current = Section.COMBAT;
     private boolean edit = false;
+    private boolean searchFocused = false;
+    private String moduleSearch = "";
     private int scroll = 0, maxScroll = 0;
     private HudModule dragging;
     private int dragDX, dragDY;
@@ -60,7 +62,7 @@ public class ReefScreen extends Screen {
     private long lastNs = 0;
 
     public ReefScreen() {
-        super(Text.literal("Fishlads Client"));
+        super(Text.literal("Apex Client"));
         Sky.refresh();
     }
 
@@ -107,7 +109,13 @@ public class ReefScreen extends Screen {
     private void buildTiles() {
         tiles.clear();
         int gap = 8, th = 50, tw = (cw() - gap) / 2;
-        for (Module m : Modules.bySection(current)) { Tile t = new Tile(); t.m = m; tiles.add(t); }
+        for (Module m : Modules.bySection(current)) {
+            if (!moduleSearch.isBlank()) {
+                String q = moduleSearch.toLowerCase();
+                if (!m.name.toLowerCase().contains(q) && !m.description.toLowerCase().contains(q)) continue;
+            }
+            Tile t = new Tile(); t.m = m; tiles.add(t);
+        }
         int nRows = (tiles.size() + 1) / 2;
         int total = nRows * (th + gap) - gap;
         maxScroll = Math.max(0, total - ch());
@@ -288,6 +296,12 @@ public class ReefScreen extends Screen {
         Gfx.rrectGrad(ctx, editX(), editY(), 72, 18, 6, Gfx.lighten(accent, 0.22f + 0.18f * he), Gfx.darken(accent, 0.28f));
         ctx.fill(editX() + 6, editY() + 1, editX() + 66, editY() + 2, 0x44FFFFFF);
         ctr(ctx, "Edit HUD", editX() + 36, editY() + 5, 0xFFFFFFFF);
+        if (current.hasModules()) {
+            int sx = cx() + cw() - 142, sy = wy + 8;
+            Gfx.rrectGrad(ctx, sx, sy, 136, 22, 6, searchFocused ? 0xCC493080 : 0x88301E58, 0x8820123F);
+            txt(ctx, moduleSearch.isEmpty() ? "Search modules..." : Fonts.trim(textRenderer, moduleSearch, 105),
+                    sx + 8, sy + 7, moduleSearch.isEmpty() ? Theme.DIM : Theme.TEXT);
+        }
         ctx.fill(cx(), wy + 36, cx() + cw(), wy + 37, 0x1EFFFFFF);
 
         if (current.hasModules()) { buildTiles(); renderTiles(ctx, hx, hy, dt); }
@@ -551,9 +565,12 @@ public class ReefScreen extends Screen {
 
         Section[] secs = Section.values();
         for (int i = 0; i < secs.length; i++) {
-            if (in(mx, my, wx + 8, railY(i), RAIL - 16, railStep() - 2)) { current = secs[i]; scroll = 0; return true; }
+            if (in(mx, my, wx + 8, railY(i), RAIL - 16, railStep() - 2)) { current = secs[i]; scroll = 0; searchFocused = false; return true; }
         }
-        if (in(mx, my, editX(), editY(), 72, 18)) { edit = true; return true; }
+        if (in(mx, my, editX(), editY(), 72, 18)) { edit = true; searchFocused = false; return true; }
+        int searchX = cx() + cw() - 142;
+        if (current.hasModules() && in(mx, my, searchX, wy + 8, 136, 22)) { searchFocused = true; return true; }
+        searchFocused = false;
 
         if (my < cy() || my >= cy() + ch()) return true;
 
