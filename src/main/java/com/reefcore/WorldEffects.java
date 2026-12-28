@@ -2,6 +2,7 @@ package com.reefcore;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.util.math.Vec3d;
 
@@ -22,6 +23,14 @@ public final class WorldEffects {
     private static int tick;
 
     private WorldEffects() {}
+
+    /** Keep cosmetic effects visible even when the player's particle setting is Minimal. */
+    private static void spawnParticle(MinecraftClient mc, ParticleEffect effect,
+                                      double x, double y, double z,
+                                      double velocityX, double velocityY, double velocityZ) {
+        if (mc.world != null) mc.world.addParticleClient(effect, false, true,
+                x, y, z, velocityX, velocityY, velocityZ);
+    }
 
     public static String[] trailNames() { return new String[] { "Smoke", "Portal", "Stars", "Flames", "Lightning", "Enchanted" }; }
     public static String[] skyNames() { return new String[] { "Vanilla", "Deep Space", "Nebula", "Ember Dusk", "Midnight", "Aurora", "Ocean Depths", "Crimson Void", "Solar Flare", "Arctic Dream" }; }
