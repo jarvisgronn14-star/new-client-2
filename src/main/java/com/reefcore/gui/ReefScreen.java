@@ -65,7 +65,7 @@ public class ReefScreen extends Screen {
     private long lastNs = 0;
 
     public ReefScreen() {
-        super(Text.literal("Apex Client"));
+        super(Text.literal("Fishlad Client"));
         Sky.refresh();
     }
 
@@ -280,7 +280,7 @@ public class ReefScreen extends Screen {
         Gfx.rrectGrad(ctx, wx, wy, RAIL, wh, 10, 0xF01C1A30, 0xF0141224);
         ctx.fillGradient(wx + RAIL - 10, wy, wx + RAIL, wy + wh, 0xE4180C38, 0xEA0A0420);
         ctx.fill(wx + RAIL, wy + 10, wx + RAIL + 1, wy + wh - 10, 0x26FFFFFF);
-        Fonts.drawBold(ctx, textRenderer, "APEX", wx + 18, wy + 14, 0xFFFFFFFF, true);
+        Fonts.drawBold(ctx, textRenderer, "FISHLAD", wx + 18, wy + 14, 0xFFFFFFFF, true);
         txt(ctx, "CLIENT  /  1.0", wx + 18, wy + 29, Gfx.lighten(accent, 0.2f));
         txt(ctx, "MOD MENU", wx + 18, wy + 48, Theme.DIM);
         ctx.fill(wx + 18, wy + 64, wx + RAIL - 18, wy + 65, 0x28FFFFFF);
