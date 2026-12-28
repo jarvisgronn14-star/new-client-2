@@ -13,7 +13,7 @@ import java.util.Map;
 
 /** Named client setups. Built-in profiles are deterministic; Custom stores the current module and visual state. */
 public final class Profiles {
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("apex-profiles.json");
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("fishlad-profiles.json");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static final class Snapshot {
@@ -76,7 +76,7 @@ public final class Profiles {
 
     public static void saveCustom() {
         try { Files.writeString(FILE, GSON.toJson(capture())); }
-        catch (Exception e) { System.err.println("[Apex] Could not save profile: " + e); }
+        catch (Exception e) { System.err.println("[Fishlad Client] Could not save profile: " + e); }
     }
 
     public static void loadCustom() {
@@ -103,6 +103,6 @@ public final class Profiles {
             WorldEffects.trailStyle = Math.max(0, Math.min(5, s.trailStyle));
             WorldEffects.trailColor = Math.max(0, Math.min(5, s.trailColor));
             Config.save();
-        } catch (Exception e) { System.err.println("[Apex] Could not load profile: " + e); }
+        } catch (Exception e) { System.err.println("[Fishlad Client] Could not load profile: " + e); }
     }
 }
