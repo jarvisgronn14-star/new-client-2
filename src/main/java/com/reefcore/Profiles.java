@@ -38,8 +38,9 @@ public final class Profiles {
             WorldEffects.trailStyle = 2;
             Theme.accentIndex = 0;
         } else if ("Survival".equals(name)) {
-            enable("fps", "coords", "ping", "direction", "biome", "clock", "health",
-                    "hunger", "xp", "helditem", "movement", "itemcount", "helddur", "freeslots");
+            enable("fps", "coords", "ping", "direction", "biome", "clock", "day", "server", "health",
+                    "hunger", "xp", "air", "gamemode", "chunk", "portal", "session", "helditem",
+                    "speed", "movement", "itemcount", "helddur", "freeslots", "potions");
             Visuals.preset(1);
             WorldEffects.trailEnabled = false;
             Theme.accentIndex = 3;
