@@ -40,7 +40,7 @@ jobs:
         with:
           gradle-version: current
 
-      - name: Build Fishlad Client mod
+      - name: Build Fishlad Client mod (1.21.11)
         run: gradle build --no-daemon
 
       - name: Collect jars
