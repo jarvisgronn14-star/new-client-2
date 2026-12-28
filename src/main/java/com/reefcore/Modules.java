@@ -68,6 +68,26 @@ public final class Modules {
         addSlot(new Utility.LowHealth(px(), py()));
         addSlot(new Utility.Potions(px(), py()));
         addSlot(new Combat.PvpItems(px(), py()));
+        lam("totemcount", "Totem Counter", "Totems remaining in your inventory.", Section.GEAR, false, "Totems", mc -> {
+            int n = 0; var inv = mc.player.getInventory();
+            for (int i = 0; i < inv.size(); i++) if (inv.getStack(i).isOf(Items.TOTEM_OF_UNDYING)) n += inv.getStack(i).getCount();
+            return String.valueOf(n);
+        });
+        lam("crystalcount", "Crystal Counter", "End crystals remaining in your inventory.", Section.GEAR, false, "Crystals", mc -> {
+            int n = 0; var inv = mc.player.getInventory();
+            for (int i = 0; i < inv.size(); i++) if (inv.getStack(i).isOf(Items.END_CRYSTAL)) n += inv.getStack(i).getCount();
+            return String.valueOf(n);
+        });
+        lam("obsidiancount", "Obsidian Counter", "Obsidian blocks remaining in your inventory.", Section.GEAR, false, "Obsidian", mc -> {
+            int n = 0; var inv = mc.player.getInventory();
+            for (int i = 0; i < inv.size(); i++) if (inv.getStack(i).isOf(Items.OBSIDIAN)) n += inv.getStack(i).getCount();
+            return String.valueOf(n);
+        });
+        lam("anchorcount", "Anchor Counter", "Respawn anchors remaining in your inventory.", Section.GEAR, false, "Anchors", mc -> {
+            int n = 0; var inv = mc.player.getInventory();
+            for (int i = 0; i < inv.size(); i++) if (inv.getStack(i).isOf(Items.RESPAWN_ANCHOR)) n += inv.getStack(i).getCount();
+            return String.valueOf(n);
+        });
         addSlot(new Combat.ArrowCounter(px(), py()));
         addSlot(new Combat.BowCharge(px(), py()));
 
