@@ -2,6 +2,8 @@ package com.reefcore;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.DustParticleEffect;
+import org.joml.Vector3f;
 import net.minecraft.util.math.Vec3d;
 
 /** Client-only cosmetic movement trails and world-sky colour selection. */
@@ -37,9 +39,11 @@ public final class WorldEffects {
         }
         if (trailColor > 0) {
             int color = colors()[trailColor - 1];
-            double vx = ((color >> 16) & 255) / 255.0 * spread;
-            double vz = (color & 255) / 255.0 * spread;
-            mc.world.addParticle(ParticleTypes.DUST, x, y + 0.04, z, vx, 0, vz);
+            float red = ((color >> 16) & 255) / 255.0f;
+            float green = ((color >> 8) & 255) / 255.0f;
+            float blue = (color & 255) / 255.0f;
+            mc.world.addParticle(new DustParticleEffect(new Vector3f(red, green, blue), 0.8f),
+                    x, y + 0.04, z, 0, 0.015, 0);
         }
     }
 
