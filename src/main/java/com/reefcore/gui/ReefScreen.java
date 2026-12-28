@@ -142,6 +142,12 @@ public class ReefScreen extends Screen {
                 buttonRow("Performance  (short distance, minimal particles)", "APPLY", () -> { Visuals.preset(0); Visuals.save(); });
                 buttonRow("Balanced  (good looks, steady FPS)", "APPLY", () -> { Visuals.preset(1); Visuals.save(); });
                 buttonRow("Cinematic  (far distance, full effects)", "APPLY", () -> { Visuals.preset(2); Visuals.save(); });
+                header("Player trail - cosmetic sprint effect");
+                toggleRow("Enable sprint trail", () -> WorldEffects.trailEnabled, v -> { WorldEffects.trailEnabled = v; Config.save(); });
+                cycleRow("Trail style", () -> WorldEffects.trailNames()[WorldEffects.trailStyle],
+                        () -> { WorldEffects.trailStyle = (WorldEffects.trailStyle + 1) % WorldEffects.trailNames().length; Config.save(); });
+                cycleRow("Trail colour", () -> new String[] { "Particle default", "Purple", "Pink", "Blue", "Mint", "Orange" }[WorldEffects.trailColor],
+                        () -> { WorldEffects.trailColor = (WorldEffects.trailColor + 1) % 6; Config.save(); });
                 header("Quality");
                 cycleRow("Particles", () -> Visuals.enumName(o.getParticles()), () -> { Visuals.cycle(o.getParticles()); Visuals.save(); });
                 toggleRow("View bobbing", () -> o.getBobView().getValue(), v -> o.getBobView().setValue(v));
@@ -164,7 +170,13 @@ public class ReefScreen extends Screen {
                         v -> o.getDistortionEffectScale().setValue(v), () -> (int) Math.round(o.getDistortionEffectScale().getValue() * 100) + "%");
             }
             case SKY -> {
-                header("Pick the sky behind this menu");
+                header("World sky - changes the sky while playing");
+                String[] worldSkies = WorldEffects.skyNames();
+                for (int i = 0; i < worldSkies.length; i++) {
+                    final int idx = i;
+                    choiceRow(worldSkies[i], () -> WorldEffects.worldSky == idx, () -> { WorldEffects.worldSky = idx; Config.save(); });
+                }
+                header("Menu background - only changes this menu");
                 List<String> names = Sky.names();
                 for (int i = 0; i < names.size(); i++) {
                     final int idx = i;
