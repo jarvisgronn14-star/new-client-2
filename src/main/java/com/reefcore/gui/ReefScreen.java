@@ -34,7 +34,7 @@ import java.util.function.Supplier;
 
 /** The Fishlads menu: section rail, module tiles, settings pages, per-module options and an Edit HUD mode. */
 public class ReefScreen extends Screen {
-    private static final int RAIL = 116;
+    private static final int RAIL = 146;
 
     private static class Tile { int x, y, w, h; Module m; int ox, oy, ow, oh; }
 
@@ -94,8 +94,8 @@ public class ReefScreen extends Screen {
 
     // ---------------- layout ----------------
     private void layout() {
-        ww = Math.min(width - 16, 560);
-        wh = Math.min(height - 16, 320);
+        ww = Math.min(width - 24, 820);
+        wh = Math.min(height - 24, 520);
         wx = (width - ww) / 2;
         wy = (height - wh) / 2;
     }
@@ -111,7 +111,7 @@ public class ReefScreen extends Screen {
     // ---------------- module tiles ----------------
     private void buildTiles() {
         tiles.clear();
-        int gap = 8, th = 50, tw = (cw() - gap) / 2;
+        int gap = 12, th = 66, tw = (cw() - gap) / 2;
         for (Module m : Modules.bySection(current)) {
             if (!moduleSearch.isBlank()) {
                 String q = moduleSearch.toLowerCase();
@@ -130,7 +130,7 @@ public class ReefScreen extends Screen {
             t.w = tw; t.h = th;
             if (t.m instanceof HudModule) {
                 t.ow = tw("Options"); t.oh = 10;
-                t.ox = t.x + 44; t.oy = t.y + 37;
+                t.ox = t.x + 56; t.oy = t.y + 53;
             } else { t.ow = 0; t.oh = 0; }
         }
     }
@@ -273,30 +273,31 @@ public class ReefScreen extends Screen {
         // window: soft shadow, faint coloured glow, glass gradient, bright top edge
         Gfx.shadow(ctx, wx, wy, ww, wh, 10, 0x44);
         Gfx.glow(ctx, wx, wy, ww, wh, 10, accent & 0xFFFFFF, 0x34);
-        Gfx.rrectGrad(ctx, wx, wy, ww, wh, 10, 0xCC241454, 0xD80E0624);
+        Gfx.rrectGrad(ctx, wx, wy, ww, wh, 10, 0xF0181728, 0xF00C0B16);
         ctx.fill(wx + 10, wy + 1, wx + ww - 10, wy + 2, 0x34FFFFFF);
 
         // rail
-        Gfx.rrectGrad(ctx, wx, wy, RAIL, wh, 10, 0xE4180C38, 0xEA0A0420);
+        Gfx.rrectGrad(ctx, wx, wy, RAIL, wh, 10, 0xF01C1A30, 0xF0141224);
         ctx.fillGradient(wx + RAIL - 10, wy, wx + RAIL, wy + wh, 0xE4180C38, 0xEA0A0420);
         ctx.fill(wx + RAIL, wy + 10, wx + RAIL + 1, wy + wh - 10, 0x26FFFFFF);
-        Fonts.drawBold(ctx, textRenderer, "APEX", wx + 14, wy + 11, accent, true);
-        txt(ctx, "CLIENT", wx + 14, wy + 23, Theme.DIM);
-        ctx.fill(wx + 14, wy + 36, wx + RAIL - 14, wy + 37, 0x22FFFFFF);
+        Fonts.drawBold(ctx, textRenderer, "APEX", wx + 18, wy + 14, 0xFFFFFFFF, true);
+        txt(ctx, "CLIENT  /  1.0", wx + 18, wy + 29, Gfx.lighten(accent, 0.2f));
+        txt(ctx, "MOD MENU", wx + 18, wy + 48, Theme.DIM);
+        ctx.fill(wx + 18, wy + 64, wx + RAIL - 18, wy + 65, 0x28FFFFFF);
 
         Section[] secs = Section.values();
-        int step = railStep(), ih = step - 2, iw = RAIL - 16;
+        int step = railStep(), ih = step - 3, iw = RAIL - 20;
         for (int i = 0; i < secs.length; i++) {
             Section s = secs[i];
             boolean sel = s == current;
-            boolean hov = in(hx, hy, wx + 8, railY(i), iw, ih);
+            boolean hov = in(hx, hy, wx + 10, railY(i), iw, ih);
             float hv = anim("rail" + i, (sel || hov) ? 1f : 0f, dt);
             int iy = railY(i);
-            if (hv > 0.02f) Gfx.rrectGrad(ctx, wx + 8, iy, iw, ih, 6, Gfx.argb((int) (sel ? 0x58 : 0x30 * hv), s.color), Gfx.argb((int) (sel ? 0x22 : 0x14 * hv), s.color));
-            if (sel) Gfx.rrect(ctx, wx + 8, iy + 3, 3, ih - 6, 1, s.color);
+            if (hv > 0.02f) Gfx.rrectGrad(ctx, wx + 10, iy, iw, ih, 6, Gfx.argb((int) (sel ? 0x58 : 0x30 * hv), s.color), Gfx.argb((int) (sel ? 0x22 : 0x14 * hv), s.color));
+            if (sel) Gfx.rrect(ctx, wx + 10, iy + 4, 3, ih - 8, 1, s.color);
             int isz = Math.min(10, step - 7);
-            Gfx.rrectGrad(ctx, wx + 16, iy + (ih - isz) / 2, isz, isz, 3, Gfx.lighten(s.color, 0.3f), Gfx.darken(s.color, 0.2f));
-            txt(ctx, s.title, wx + 32, iy + (ih - 8) / 2, sel ? 0xFFFFFFFF : Gfx.lerp(Theme.DIM, 0xFFFFFFFF, hv));
+            Gfx.rrectGrad(ctx, wx + 20, iy + (ih - isz) / 2, isz, isz, 3, Gfx.lighten(s.color, 0.3f), Gfx.darken(s.color, 0.2f));
+            txt(ctx, s.title, wx + 38, iy + (ih - 8) / 2, sel ? 0xFFFFFFFF : Gfx.lerp(Theme.DIM, 0xFFFFFFFF, hv));
         }
 
         // header
@@ -310,11 +311,15 @@ public class ReefScreen extends Screen {
         ctr(ctx, "Edit HUD", editX() + 36, editY() + 5, 0xFFFFFFFF);
         if (current.hasModules()) {
             int sx = cx() + cw() - 142, sy = wy + 8;
-            Gfx.rrectGrad(ctx, sx, sy, 136, 22, 6, searchFocused ? 0xCC493080 : 0x88301E58, 0x8820123F);
+            Gfx.rrectGrad(ctx, sx, sy, 136, 22, 6, searchFocused ? 0xFF302A4A : 0xCC211F32, 0xCC171625);
             txt(ctx, moduleSearch.isEmpty() ? "Search modules..." : Fonts.trim(textRenderer, moduleSearch, 105),
                     sx + 8, sy + 7, moduleSearch.isEmpty() ? Theme.DIM : Theme.TEXT);
         }
-        ctx.fill(cx(), wy + 36, cx() + cw(), wy + 37, 0x1EFFFFFF);
+        ctx.fill(cx(), wy + 36, cx() + cw(), wy + 37, 0x28FFFFFF);
+        int enabledCount = (int) Modules.all().stream().filter(m -> m.enabled).count();
+        String status = enabledCount + " ENABLED  /  " + Modules.all().size() + " MODULES";
+        txt(ctx, status, wx + 18, wy + wh - 18, 0xFF8F89A7);
+        txt(ctx, "RIGHT SHIFT  •  OPEN MENU", wx + ww - 188, wy + wh - 18, 0xFF777487);
 
         if (current.hasModules()) { buildTiles(); renderTiles(ctx, hx, hy, dt); }
         else { buildRows(); renderRows(ctx, hx, hy, dt); }
@@ -334,12 +339,12 @@ public class ReefScreen extends Screen {
             Gfx.shadow(ctx, t.x, t.y, t.w, t.h, 7, 0x2C);
             if (on > 0.02f) Gfx.glow(ctx, t.x, t.y, t.w, t.h, 7, accent & 0xFFFFFF, (int) (0x34 * on));
             Gfx.rrectGrad(ctx, t.x, t.y, t.w, t.h, 7,
-                    Gfx.lerp(0x80342068, 0x9648308C, hv), Gfx.lerp(0x7A22134A, 0x8A301D68, hv));
+                    Gfx.lerp(0xE01B1A2B, 0xF027243C, hv), Gfx.lerp(0xE0141323, 0xF01D1A31, hv));
             ctx.fill(t.x + 7, t.y + 1, t.x + t.w - 7, t.y + 2, 0x28FFFFFF);
             if (on > 0.02f) Gfx.rrect(ctx, t.x + 1, t.y + 8, 2, t.h - 16, 1, Gfx.argb((int) (255 * on), accent));
 
             // icon badge
-            int bx = t.x + 9, by = t.y + 11, bs = 28;
+            int bx = t.x + 12, by = t.y + 15, bs = 34;
             int ic = current.color | 0xFF000000;
             if (on > 0.02f) Gfx.glow(ctx, bx, by, bs, bs, 8, current.color & 0xFFFFFF, (int) (0x46 * on));
             Gfx.rrectGrad(ctx, bx, by, bs, bs, 8,
@@ -347,9 +352,10 @@ public class ReefScreen extends Screen {
             ctx.fill(bx + 6, by + 1, bx + bs - 6, by + 2, 0x38FFFFFF);
             ctr(ctx, Gfx.initials(t.m.name), bx + bs / 2, by + 10, Gfx.lerp(0xFFFFFFFF, 0xFF140A2E, on));
 
-            txs(ctx, Fonts.trim(textRenderer, t.m.name, t.w - 92), t.x + 44, t.y + 9, Theme.TEXT);
-            txt(ctx, Fonts.trim(textRenderer, t.m.description, t.w - 54), t.x + 44, t.y + 22, Theme.DIM);
-            drawSwitch(ctx, t.x + t.w - 34, t.y + 8, on);
+            txs(ctx, Fonts.trim(textRenderer, t.m.name, t.w - 112), t.x + 56, t.y + 13, Theme.TEXT);
+            txt(ctx, Fonts.trim(textRenderer, t.m.description, t.w - 78), t.x + 56, t.y + 29, Theme.DIM);
+            txt(ctx, t.m.enabled ? "ACTIVE" : "INACTIVE", t.x + 56, t.y + 47, t.m.enabled ? Gfx.lighten(accent, 0.35f) : 0xFF777487);
+            drawSwitch(ctx, t.x + t.w - 36, t.y + 12, on);
 
             if (t.ow > 0) {
                 boolean ho = in(mx, my, t.ox, t.oy - 1, t.ow, t.oh + 2);
@@ -382,7 +388,7 @@ public class ReefScreen extends Screen {
             boolean hov = in(mx, my, r.x, r.y, r.w, r.h) && my >= cy() && my < cy() + ch() && r.kind != 8;
             float hv = anim("r" + current.ordinal() + "_" + ri, hov ? 1f : 0f, dt);
             Gfx.shadow(ctx, r.x, r.y, r.w, r.h, 6, 0x22);
-            Gfx.rrectGrad(ctx, r.x, r.y, r.w, r.h, 6, Gfx.lerp(0x7A342068, 0x9448308C, hv), Gfx.lerp(0x7022134A, 0x8A301D68, hv));
+            Gfx.rrectGrad(ctx, r.x, r.y, r.w, r.h, 6, Gfx.lerp(0xE01B1A2B, 0xF027243C, hv), Gfx.lerp(0xE0141323, 0xF01D1A31, hv));
             ctx.fill(r.x + 6, r.y + 1, r.x + r.w - 6, r.y + 2, 0x22FFFFFF);
             int labelW = r.kind == 1 ? r.w - 200 : r.w - 90;
             if (r.kind != 8) txs(ctx, Fonts.trim(textRenderer, r.label, labelW), r.x + 12, r.y + (r.h - 9) / 2, Theme.TEXT);
@@ -612,7 +618,7 @@ public class ReefScreen extends Screen {
 
         Section[] secs = Section.values();
         for (int i = 0; i < secs.length; i++) {
-            if (in(mx, my, wx + 8, railY(i), RAIL - 16, railStep() - 2)) { current = secs[i]; scroll = 0; searchFocused = false; return true; }
+            if (in(mx, my, wx + 10, railY(i), RAIL - 20, railStep() - 3)) { current = secs[i]; scroll = 0; searchFocused = false; return true; }
         }
         if (in(mx, my, editX(), editY(), 72, 18)) { edit = true; searchFocused = false; return true; }
         int searchX = cx() + cw() - 142;
