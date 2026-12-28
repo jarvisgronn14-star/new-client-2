@@ -15,7 +15,7 @@ import java.util.List;
  * sky1.png ... sky8.png inside assets/reefclient/textures/sky/ show up as extra choices.
  */
 public final class Sky {
-    private static final String[] BUILTIN = { "Clear Day", "Sunset", "Night", "Aurora", "Overcast", "Dawn", "Minimal Dark", "Galaxy" };
+    private static final String[] BUILTIN = { "Clear Day", "Sunset", "Night", "Aurora", "Overcast", "Dawn", "Minimal Dark", "Galaxy", "Cosmic Drift", "Nebula Bloom", "Aurora Flow" };
     private static List<String> names = new ArrayList<>(List.of(BUILTIN));
     private static List<Integer> images = new ArrayList<>();
     private static final String[] IMAGE_NAMES = { "Nebula", "Spiral Galaxy", "Image 3", "Image 4", "Image 5", "Image 6", "Image 7", "Image 8" };
@@ -164,42 +164,47 @@ public final class Sky {
                 clouds(c, W, H, t, 0x66FFFFFF, 3, 0.16f);
                 hills(c, W, H, 0xFF3A3560, 0xFF2B2750);
             }
-            case 7 -> {   // Galaxy
-                c.fillGradient(0, 0, W, H, 0xFF05010F, 0xFF2A0E5C);
-                int[] cols = { 0xB04DFF, 0x6A3DFF, 0xFF4FD8, 0x3D7CFF, 0x9B5CFF };
-                float[] fx = { 0.22f, 0.72f, 0.48f, 0.88f, 0.10f };
-                float[] fy = { 0.30f, 0.26f, 0.72f, 0.78f, 0.82f };
-                float[] fr = { 0.46f, 0.40f, 0.42f, 0.34f, 0.30f };
-                for (int k = 0; k < cols.length; k++) {
-                    int bx = (int) (W * fx[k] + Math.sin(t * 0.12 + k * 1.7) * W * 0.03);
-                    int by = (int) (H * fy[k] + Math.cos(t * 0.10 + k) * H * 0.03);
-                    int br = (int) (H * fr[k]);
-                    for (int j = 0; j < 7; j++) {   // many faint rings = a soft glow with no hard edge
-                        circle(c, bx, by, (int) (br * (1f - j * 0.13f)), 0x08000000 | cols[k]);
+            case 7, 8, 9, 10 -> {
+                // Layered, animated nebulae with a drifting star field and a subtle spiral.
+                int variant = idx;
+                c.fillGradient(0, 0, W, H, variant == 9 ? 0xFF090817 : 0xFF030713,
+                        variant == 8 ? 0xFF101D43 : (variant == 10 ? 0xFF071D2A : 0xFF170B31));
+                int[] palette = variant == 10
+                        ? new int[] { 0xFF2DE0B2, 0xFF4F83FF, 0xFF80D7FF, 0xFFB45CFF }
+                        : variant == 9
+                        ? new int[] { 0xFFFF6DB5, 0xFF965BFF, 0xFF4D78FF, 0xFFFFA66B }
+                        : new int[] { 0xFF8A55FF, 0xFF4D74FF, 0xFFFF55C8, 0xFF37B9D8 };
+                float drift = (float) Math.sin(t * 0.10) * 0.035f;
+                for (int k = 0; k < 4; k++) {
+                    int bx = (int) (W * (0.18f + k * 0.22f) + Math.sin(t * 0.08 + k * 1.4) * W * 0.035f);
+                    int by = (int) (H * (0.22f + (k % 2) * 0.37f) + Math.cos(t * 0.07 + k) * H * 0.035f);
+                    int rx = (int) (W * (0.16f + 0.035f * (k % 2)));
+                    int ry = (int) (H * (0.12f + 0.025f * (k % 3)));
+                    for (int layer = 9; layer >= 1; layer--) {
+                        int alpha = 3 + (10 - layer) * 2;
+                        int ww = (int) (rx * (0.28f + layer * 0.105f));
+                        int hh = (int) (ry * (0.28f + layer * 0.105f));
+                        int a = Math.min(34, alpha);
+                        Gfx.rrectFast(c, bx - ww, by - hh, ww * 2, hh * 2, Math.min(ww, hh), (a << 24) | (palette[k] & 0xFFFFFF));
                     }
                 }
-                stars(c, W, H, t, 160);
-                // a bright star or two
-                int s2 = Math.max(2, H / 120);
-                for (int k = 0; k < 6; k++) {
-                    int x = (int) ((k * 6151L + 977) % Math.max(1, W));
-                    int y = (int) ((k * 3203L + 211) % Math.max(1, (int) (H * 0.7f)));
-                    int a2 = (int) (150 + 100 * Math.sin(t * 2 + k));
-                    a2 = Math.max(60, Math.min(255, a2));
-                    int col = (a2 << 24) | 0xFFFFFF;
-                    c.fill(x - s2 * 2, y, x + s2 * 3, y + 1, col);
-                    c.fill(x, y - s2 * 2, x + 1, y + s2 * 3, col);
-                }
-                // shooting star every few seconds
-                float p = (t % 6.5f) / 6.5f;
-                if (p < 0.10f) {
-                    float f = p / 0.10f;
-                    int hx = (int) (W * (0.15f + 0.55f * f)), hy = (int) (H * (0.08f + 0.28f * f));
-                    for (int k = 0; k < 14; k++) {
-                        int a3 = (int) (230 * (1f - k / 14f) * (1f - f * 0.6f));
-                        c.fill(hx - k * 3, hy - k, hx - k * 3 + 3, hy - k + 2, (a3 << 24) | 0xE8DCFF);
+                // Spiral dust arms: fine points, not large flat colour blobs.
+                for (int arm = 0; arm < 3; arm++) {
+                    for (int i = 0; i < 100; i++) {
+                        float f = i / 100f;
+                        double angle = f * 5.2 + arm * (Math.PI * 2 / 3) + t * 0.055;
+                        float radius = 0.04f + f * 0.42f;
+                        int x = (int) (W * (0.52f + Math.cos(angle) * radius));
+                        int y = (int) (H * (0.48f + Math.sin(angle) * radius * 0.58f));
+                        if (x >= 0 && x < W && y >= 0 && y < H) {
+                            int alpha = (int) (18 + 90 * (1f - f));
+                            int col = palette[(i / 12 + arm) % palette.length];
+                            c.fill(x, y, x + (i % 5 == 0 ? 3 : 1), y + (i % 5 == 0 ? 2 : 1), (alpha << 24) | (col & 0xFFFFFF));
+                        }
                     }
                 }
+                stars(c, W, H, t, variant == 8 ? 230 : 190);
+                shooting(c, W, H, t + variant * 1.7f);
             }
             default -> {  // Minimal Dark (tinted by your accent colour)
                 c.fillGradient(0, 0, W, H, 0xFF0B0D12, 0xFF1A1F2B);

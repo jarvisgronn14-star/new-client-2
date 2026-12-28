@@ -34,7 +34,7 @@ import java.util.function.Supplier;
 
 /** The Fishlads menu: section rail, module tiles, settings pages, per-module options and an Edit HUD mode. */
 public class ReefScreen extends Screen {
-    private static final int RAIL = 132;
+    private static final int RAIL = 160;
 
     private static class Tile { int x, y, w, h; Module m; int ox, oy, ow, oh; }
 
@@ -95,8 +95,8 @@ public class ReefScreen extends Screen {
 
     // ---------------- layout ----------------
     private void layout() {
-        ww = Math.max(320, Math.min(width - 24, 900));
-        wh = Math.max(260, Math.min(height - 24, 560));
+        ww = Math.max(320, Math.min(width - 24, Math.min(1240, (int) (width * 0.82f))));
+        wh = Math.max(260, Math.min(height - 24, Math.min(760, (int) (height * 0.82f))));
         wx = (width - ww) / 2;
         wy = (height - wh) / 2;
     }
@@ -105,15 +105,15 @@ public class ReefScreen extends Screen {
     private int cw() { return Math.max(150, ww - RAIL - 20); }
     private int columns() { return cw() >= 520 ? 3 : (cw() >= 330 ? 2 : 1); }
     private int ch() { return wh - 42 - 8; }
-    private int railStep() { return Math.max(13, Math.min(19, (wh - 50) / Section.values().length)); }
-    private int railY(int i) { return wy + 74 + i * railStep(); }
+    private int railStep() { return Math.max(18, Math.min(38, (wh - 120) / Section.values().length)); }
+    private int railY(int i) { return wy + 76 + i * railStep(); }
     private int editX() { return wx + ww - 228; }
     private int editY() { return wy + 9; }
 
     // ---------------- module tiles ----------------
     private void buildTiles() {
         tiles.clear();
-        int cols = columns(), gap = 5, th = 46, tw = (cw() - gap * (cols - 1)) / cols;
+        int cols = columns(), gap = 7, th = 54, tw = (cw() - gap * (cols - 1)) / cols;
         for (Module m : Modules.bySection(current)) {
             if (!moduleSearch.isBlank()) {
                 String q = moduleSearch.toLowerCase();
@@ -165,13 +165,7 @@ public class ReefScreen extends Screen {
                 buttonRow("Performance  (short distance, minimal particles)", "APPLY", () -> { Visuals.preset(0); Visuals.save(); });
                 buttonRow("Balanced  (good looks, steady FPS)", "APPLY", () -> { Visuals.preset(1); Visuals.save(); });
                 buttonRow("Cinematic  (far distance, full effects)", "APPLY", () -> { Visuals.preset(2); Visuals.save(); });
-                header("Player trail - cosmetic sprint effect");
-                toggleRow("Enable sprint trail", () -> WorldEffects.trailEnabled, v -> { WorldEffects.trailEnabled = v; Config.save(); });
-                cycleRow("Trail style", () -> WorldEffects.trailNames()[WorldEffects.trailStyle],
-                        () -> { WorldEffects.trailStyle = (WorldEffects.trailStyle + 1) % WorldEffects.trailNames().length; Config.save(); });
-                cycleRow("Trail colour", () -> new String[] { "Particle default", "Purple", "Pink", "Blue", "Mint", "Orange" }[WorldEffects.trailColor],
-                        () -> { WorldEffects.trailColor = (WorldEffects.trailColor + 1) % 6; Config.save(); });
-                header("Quality");
+                header("Graphics quality");
                 cycleRow("Particles", () -> Visuals.enumName(o.getParticles()), () -> { Visuals.cycle(o.getParticles()); Visuals.save(); });
                 toggleRow("View bobbing", () -> o.getBobView().getValue(), v -> o.getBobView().setValue(v));
                 toggleRow("Entity shadows", () -> o.getEntityShadows().getValue(), v -> o.getEntityShadows().setValue(v));
@@ -191,6 +185,16 @@ public class ReefScreen extends Screen {
                         v -> o.getFovEffectScale().setValue(v), () -> (int) Math.round(o.getFovEffectScale().getValue() * 100) + "%");
                 sliderRow("Distortion effects", () -> o.getDistortionEffectScale().getValue(),
                         v -> o.getDistortionEffectScale().setValue(v), () -> (int) Math.round(o.getDistortionEffectScale().getValue() * 100) + "%");
+            }
+            case TRAILS -> {
+                header("Movement trail");
+                toggleRow("Enable sprint trail", () -> WorldEffects.trailEnabled, v -> { WorldEffects.trailEnabled = v; Config.save(); });
+                cycleRow("Trail style", () -> WorldEffects.trailNames()[WorldEffects.trailStyle],
+                        () -> { WorldEffects.trailStyle = (WorldEffects.trailStyle + 1) % WorldEffects.trailNames().length; Config.save(); });
+                cycleRow("Trail colour", () -> new String[] { "Particle default", "Purple", "Pink", "Blue", "Mint", "Orange" }[WorldEffects.trailColor],
+                        () -> { WorldEffects.trailColor = (WorldEffects.trailColor + 1) % 6; Config.save(); });
+                previewRow();
+                header("Your trail appears behind you while sprinting. Only you see this cosmetic effect.");
             }
             case SKY -> {
                 header("World sky - changes the sky while playing");
@@ -236,7 +240,7 @@ public class ReefScreen extends Screen {
         int y = cy() - scroll, start = y;
         for (Row r : rows) {
             r.x = cx(); r.w = cw();
-            r.h = r.kind == 4 ? 14 : (r.kind == 5 ? 26 : (r.kind == 8 ? 26 : 22));
+            r.h = r.kind == 4 ? 17 : (r.kind == 5 ? 28 : (r.kind == 8 ? (current == Section.TRAILS ? 64 : 30) : 26));
             r.y = y;
             y += r.h + 3;
         }
@@ -282,10 +286,10 @@ public class ReefScreen extends Screen {
         Gfx.rrectGrad(ctx, wx, wy, RAIL, wh, 10, 0xF01C1A30, 0xF0141224);
         ctx.fillGradient(wx + RAIL - 10, wy, wx + RAIL, wy + wh, 0xE4180C38, 0xEA0A0420);
         ctx.fill(wx + RAIL, wy + 10, wx + RAIL + 1, wy + wh - 10, 0x26FFFFFF);
-        Fonts.drawBold(ctx, textRenderer, "FISHLAD", wx + 18, wy + 14, 0xFFFFFFFF, true);
-        txt(ctx, "CLIENT  /  1.0", wx + 18, wy + 29, Gfx.lighten(accent, 0.2f));
-        txt(ctx, "MOD MENU", wx + 18, wy + 48, Theme.DIM);
-        ctx.fill(wx + 18, wy + 64, wx + RAIL - 18, wy + 65, 0x28FFFFFF);
+        Fonts.drawBold(ctx, textRenderer, "FISHLAD", wx + 20, wy + 18, 0xFFFFFFFF, true);
+        txt(ctx, "CLIENT  /  1.0", wx + 20, wy + 35, Gfx.lighten(accent, 0.2f));
+        txt(ctx, "FEATURES", wx + 20, wy + 56, Theme.DIM);
+        ctx.fill(wx + 20, wy + 68, wx + RAIL - 20, wy + 69, 0x28FFFFFF);
 
         Section[] secs = Section.values();
         int step = railStep(), ih = step - 3, iw = RAIL - 20;
@@ -297,9 +301,8 @@ public class ReefScreen extends Screen {
             int iy = railY(i);
             if (hv > 0.02f) Gfx.rrectGrad(ctx, wx + 10, iy, iw, ih, 6, Gfx.argb((int) (sel ? 0x58 : 0x30 * hv), s.color), Gfx.argb((int) (sel ? 0x22 : 0x14 * hv), s.color));
             if (sel) Gfx.rrect(ctx, wx + 10, iy + 4, 3, ih - 8, 1, s.color);
-            int isz = Math.min(10, step - 7);
-            Gfx.rrectGrad(ctx, wx + 20, iy + (ih - isz) / 2, isz, isz, 3, Gfx.lighten(s.color, 0.3f), Gfx.darken(s.color, 0.2f));
-            txt(ctx, s.title, wx + 38, iy + (ih - 8) / 2, sel ? 0xFFFFFFFF : Gfx.lerp(Theme.DIM, 0xFFFFFFFF, hv));
+            drawSectionGlyph(ctx, s, wx + 20, iy + (ih - 14) / 2, Gfx.lerp(0xFFAAA3BE, 0xFFFFFFFF, hv + (sel ? 0.35f : 0f)));
+            Fonts.draw(ctx, textRenderer, s.title, wx + 46, iy + (ih - 10) / 2, sel ? 0xFFFFFFFF : Gfx.lerp(Theme.DIM, 0xFFEDE9F8, hv), false);
         }
 
         // header
@@ -327,6 +330,26 @@ public class ReefScreen extends Screen {
         else { buildRows(); renderRows(ctx, hx, hy, dt); }
 
         if (optionsFor != null) renderModal(ctx, mx, my);
+    }
+
+    /** Compact pixel glyphs keep the navigation readable without generic coloured dots. */
+    private void drawSectionGlyph(DrawContext ctx, Section section, int x, int y, int color) {
+        String[] p = switch (section) {
+            case COMBAT -> new String[] { "1000001", "0100010", "0010100", "0001000", "0010100", "0100010", "1000001" };
+            case GEAR -> new String[] { "0001000", "0011100", "0111110", "1111111", "1111111", "0111110", "0010100" };
+            case HUD -> new String[] { "1000001", "1000001", "1010001", "1010101", "1010101", "1110111", "1111111" };
+            case UTILITY -> new String[] { "0001000", "0011000", "0110000", "1111111", "0001100", "0011000", "0010000" };
+            case VISUALS -> new String[] { "0001000", "0111110", "1100011", "1010101", "1100011", "0111110", "0001000" };
+            case TRAILS -> new String[] { "1000000", "0100010", "0010100", "0001000", "0010100", "0100010", "0000001" };
+            case SKY -> new String[] { "0001000", "0101010", "0011100", "1111111", "0011100", "0101010", "0001000" };
+            case PACKS -> new String[] { "0011100", "0100010", "1000001", "1010101", "1001001", "0100010", "0011100" };
+            case STYLE -> new String[] { "0111110", "1100011", "1010101", "1011101", "1010101", "1100011", "0111110" };
+            case PROFILES -> new String[] { "1111111", "1100000", "1000000", "1011110", "1011110", "1011110", "1111111" };
+        };
+        for (int row = 0; row < p.length; row++)
+            for (int col = 0; col < p[row].length(); col++)
+                if (p[row].charAt(col) == '1')
+                    ctx.fill(x + col * 2, y + row * 2, x + col * 2 + 2, y + row * 2 + 2, color);
     }
 
     /** Draw a tiny pixel-art symbol chosen from the module's purpose. */
@@ -388,7 +411,7 @@ public class ReefScreen extends Screen {
             if (on > 0.02f) Gfx.rrect(ctx, t.x + 1, t.y + 8, 2, t.h - 16, 1, Gfx.argb((int) (255 * on), accent));
 
             // icon badge
-            int bx = t.x + 7, by = t.y + 12, bs = 22;
+            int bx = t.x + 8, by = t.y + 15, bs = 24;
             int ic = current.color | 0xFF000000;
             if (on > 0.02f) Gfx.glow(ctx, bx, by, bs, bs, 8, current.color & 0xFFFFFF, (int) (0x46 * on));
             Gfx.rrectGrad(ctx, bx, by, bs, bs, 8,
@@ -398,9 +421,9 @@ public class ReefScreen extends Screen {
 
             int textX = t.x + 36;
             int textW = Math.max(38, t.w - 76);
-            Fonts.drawBold(ctx, textRenderer, Fonts.trim(textRenderer, t.m.name, textW), textX, t.y + 5, Theme.TEXT, true);
-            txt(ctx, Fonts.trim(textRenderer, t.m.description, textW), textX, t.y + 17, Theme.DIM);
-            txt(ctx, t.m.enabled ? "ON" : "OFF", textX, t.y + 30, t.m.enabled ? Gfx.lighten(accent, 0.35f) : 0xFF777487);
+            Fonts.drawBold(ctx, textRenderer, Fonts.trim(textRenderer, t.m.name, textW), textX, t.y + 7, Theme.TEXT, false);
+            txt(ctx, Fonts.trim(textRenderer, t.m.description, textW), textX, t.y + 22, Theme.DIM);
+            txt(ctx, t.m.enabled ? "ENABLED" : "DISABLED", textX, t.y + 38, t.m.enabled ? Gfx.lighten(accent, 0.35f) : 0xFF89859A);
             drawSwitch(ctx, t.x + t.w - 31, t.y + 6, on);
 
             if (t.ow > 0) {
@@ -439,7 +462,7 @@ public class ReefScreen extends Screen {
             Gfx.rrectGrad(ctx, r.x, r.y, r.w, r.h, 6, Gfx.lerp(0xE01B1A2B, 0xF027243C, hv), Gfx.lerp(0xE0141323, 0xF01D1A31, hv));
             ctx.fill(r.x + 6, r.y + 1, r.x + r.w - 6, r.y + 2, 0x22FFFFFF);
             int labelW = r.kind == 1 ? r.w - 200 : r.w - 90;
-            if (r.kind != 8) txs(ctx, Fonts.trim(textRenderer, r.label, labelW), r.x + 12, r.y + (r.h - 9) / 2, Theme.TEXT);
+            if (r.kind != 8) Fonts.draw(ctx, textRenderer, Fonts.trim(textRenderer, r.label, labelW), r.x + 14, r.y + (r.h - 10) / 2, Theme.TEXT, false);
             int midY = r.y + r.h / 2;
             switch (r.kind) {
                 case 0 -> {
@@ -486,11 +509,28 @@ public class ReefScreen extends Screen {
                     }
                 }
                 case 8 -> {
-                    String l = "FPS", v = "240";
-                    int pw = tw(l) + tw(v) + 20;
-                    Gfx.panel(ctx, r.x + 12, r.y + 6, pw, 17, accent, true);
-                    Fonts.draw(ctx, textRenderer, l, r.x + 20, r.y + 10, accent, Theme.shadow);
-                    Fonts.draw(ctx, textRenderer, v, r.x + 26 + tw(l), r.y + 10, Theme.TEXT, Theme.shadow);
+                    if (current == Section.TRAILS) {
+                        int px = r.x + 14, py = r.y + 8;
+                        Fonts.drawBold(ctx, textRenderer, "LIVE PREVIEW", px, py, 0xFFF3EEFF, false);
+                        txt(ctx, WorldEffects.trailNames()[WorldEffects.trailStyle] + "  /  " + (WorldEffects.trailEnabled ? "ACTIVE" : "PAUSED"), px, py + 15, Theme.DIM);
+                        int baseX = r.x + r.w - 112, baseY = r.y + 33;
+                        int rgb = WorldEffects.trailColor == 0 ? accent : WorldEffects.colors()[WorldEffects.trailColor - 1];
+                        for (int k = 0; k < 7; k++) {
+                            float pulse = (float) (0.55 + 0.45 * Math.sin(System.currentTimeMillis() / 220.0 - k * 0.65));
+                            int size = 2 + (k % 3);
+                            int xx = baseX + 8 + k * 11;
+                            int yy = baseY + (int) (Math.sin(k * 1.3 + System.currentTimeMillis() / 400.0) * 6);
+                            Gfx.rrect(ctx, xx, yy, size, size, 1, Gfx.argb((int) (210 * pulse), rgb));
+                        }
+                        Gfx.rrectGrad(ctx, baseX + 80, baseY - 8, 13, 22, 5, 0xFFE7DFFF, 0xFF8D7BC0);
+                        Gfx.rrect(ctx, baseX + 82, baseY - 13, 9, 8, 3, 0xFFE7DFFF);
+                    } else {
+                        String l = "FPS", v = "240";
+                        int pw = tw(l) + tw(v) + 20;
+                        Gfx.panel(ctx, r.x + 12, r.y + 6, pw, 17, accent, true);
+                        Fonts.draw(ctx, textRenderer, l, r.x + 20, r.y + 10, accent, Theme.shadow);
+                        Fonts.draw(ctx, textRenderer, v, r.x + 26 + tw(l), r.y + 10, Theme.TEXT, Theme.shadow);
+                    }
                 }
                 default -> {}
             }
