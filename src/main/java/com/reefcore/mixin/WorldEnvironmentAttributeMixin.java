@@ -21,9 +21,15 @@ public abstract class WorldEnvironmentAttributeMixin {
     private void reefclient$changeWorldSky(EnvironmentAttribute<?> attribute, Vec3d pos,
                                              WeightedAttributeList pool,
                                              CallbackInfoReturnable<Object> cir) {
-        int tint = WorldEffects.skyTint();
-        if (tint != 0 && attribute == EnvironmentAttributes.SKY_COLOR_VISUAL) {
-            cir.setReturnValue(tint & 0xFFFFFF);
+        int sky = WorldEffects.skyTint();
+        int fog = WorldEffects.fogTint();
+        int horizon = WorldEffects.horizonTint();
+        if (sky != 0 && attribute == EnvironmentAttributes.SKY_COLOR_VISUAL) {
+            cir.setReturnValue(sky & 0xFFFFFF);
+        } else if (fog != 0 && attribute == EnvironmentAttributes.FOG_COLOR_VISUAL) {
+            cir.setReturnValue(fog & 0xFFFFFF);
+        } else if (horizon != 0 && attribute == EnvironmentAttributes.SUNRISE_SUNSET_COLOR_VISUAL) {
+            cir.setReturnValue(horizon & 0xFFFFFF);
         }
     }
 }
