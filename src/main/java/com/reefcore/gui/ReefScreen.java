@@ -34,7 +34,7 @@ import java.util.function.Supplier;
 
 /** The Fishlads menu: section rail, module tiles, settings pages, per-module options and an Edit HUD mode. */
 public class ReefScreen extends Screen {
-    private static final int RAIL = 146;
+    private static final int RAIL = 132;
 
     private static class Tile { int x, y, w, h; Module m; int ox, oy, ow, oh; }
 
@@ -57,6 +57,7 @@ public class ReefScreen extends Screen {
     private int dragDX, dragDY;
     private Row draggingRow;
     private boolean modalSliding = false;
+    private boolean draggingScrollBar = false;
     private Module optionsFor;
     private int wx, wy, ww, wh;
     private final List<Tile> tiles = new ArrayList<>();
@@ -94,14 +95,15 @@ public class ReefScreen extends Screen {
 
     // ---------------- layout ----------------
     private void layout() {
-        ww = Math.min(width - 24, 820);
-        wh = Math.min(height - 24, 520);
+        ww = Math.max(320, Math.min(width - 24, 900));
+        wh = Math.max(260, Math.min(height - 24, 560));
         wx = (width - ww) / 2;
         wy = (height - wh) / 2;
     }
     private int cx() { return wx + RAIL + 10; }
     private int cy() { return wy + 42; }
-    private int cw() { return ww - RAIL - 20; }
+    private int cw() { return Math.max(150, ww - RAIL - 20); }
+    private int columns() { return cw() >= 520 ? 3 : (cw() >= 330 ? 2 : 1); }
     private int ch() { return wh - 42 - 8; }
     private int railStep() { return Math.max(14, Math.min(22, (wh - 50) / Section.values().length)); }
     private int railY(int i) { return wy + 78 + i * railStep(); }
@@ -111,7 +113,7 @@ public class ReefScreen extends Screen {
     // ---------------- module tiles ----------------
     private void buildTiles() {
         tiles.clear();
-        int gap = 12, th = 66, tw = (cw() - gap) / 2;
+        int cols = columns(), gap = 8, th = 54, tw = (cw() - gap * (cols - 1)) / cols;
         for (Module m : Modules.bySection(current)) {
             if (!moduleSearch.isBlank()) {
                 String q = moduleSearch.toLowerCase();
@@ -119,18 +121,18 @@ public class ReefScreen extends Screen {
             }
             Tile t = new Tile(); t.m = m; tiles.add(t);
         }
-        int nRows = (tiles.size() + 1) / 2;
+        int nRows = (tiles.size() + cols - 1) / cols;
         int total = nRows * (th + gap) - gap;
         maxScroll = Math.max(0, total - ch());
         scroll = Math.max(0, Math.min(maxScroll, scroll));
         for (int k = 0; k < tiles.size(); k++) {
             Tile t = tiles.get(k);
-            t.x = cx() + (k % 2) * (tw + gap);
-            t.y = cy() + (k / 2) * (th + gap) - scroll;
+            t.x = cx() + (k % cols) * (tw + gap);
+            t.y = cy() + (k / cols) * (th + gap) - scroll;
             t.w = tw; t.h = th;
             if (t.m instanceof HudModule) {
                 t.ow = tw("Options"); t.oh = 10;
-                t.ox = t.x + 56; t.oy = t.y + 53;
+                t.ox = t.x + t.w - 48; t.oy = t.y + 39;
             } else { t.ow = 0; t.oh = 0; }
         }
     }
@@ -234,11 +236,11 @@ public class ReefScreen extends Screen {
         int y = cy() - scroll, start = y;
         for (Row r : rows) {
             r.x = cx(); r.w = cw();
-            r.h = r.kind == 4 ? 16 : (r.kind == 5 ? 30 : (r.kind == 8 ? 30 : 25));
+            r.h = r.kind == 4 ? 14 : (r.kind == 5 ? 26 : (r.kind == 8 ? 26 : 22));
             r.y = y;
-            y += r.h + 5;
+            y += r.h + 3;
         }
-        maxScroll = Math.max(0, (y - start - 5) - ch());
+        maxScroll = Math.max(0, (y - start - 3) - ch());
         scroll = Math.max(0, Math.min(maxScroll, scroll));
     }
 
@@ -344,7 +346,7 @@ public class ReefScreen extends Screen {
             if (on > 0.02f) Gfx.rrect(ctx, t.x + 1, t.y + 8, 2, t.h - 16, 1, Gfx.argb((int) (255 * on), accent));
 
             // icon badge
-            int bx = t.x + 12, by = t.y + 15, bs = 34;
+            int bx = t.x + 9, by = t.y + 13, bs = 27;
             int ic = current.color | 0xFF000000;
             if (on > 0.02f) Gfx.glow(ctx, bx, by, bs, bs, 8, current.color & 0xFFFFFF, (int) (0x46 * on));
             Gfx.rrectGrad(ctx, bx, by, bs, bs, 8,
@@ -352,10 +354,12 @@ public class ReefScreen extends Screen {
             ctx.fill(bx + 6, by + 1, bx + bs - 6, by + 2, 0x38FFFFFF);
             ctr(ctx, Gfx.initials(t.m.name), bx + bs / 2, by + 10, Gfx.lerp(0xFFFFFFFF, 0xFF140A2E, on));
 
-            txs(ctx, Fonts.trim(textRenderer, t.m.name, t.w - 112), t.x + 56, t.y + 13, Theme.TEXT);
-            txt(ctx, Fonts.trim(textRenderer, t.m.description, t.w - 78), t.x + 56, t.y + 29, Theme.DIM);
-            txt(ctx, t.m.enabled ? "ACTIVE" : "INACTIVE", t.x + 56, t.y + 47, t.m.enabled ? Gfx.lighten(accent, 0.35f) : 0xFF777487);
-            drawSwitch(ctx, t.x + t.w - 36, t.y + 12, on);
+            int textX = t.x + 44;
+            int textW = Math.max(42, t.w - 84);
+            txs(ctx, Fonts.trim(textRenderer, t.m.name, textW), textX, t.y + 8, Theme.TEXT);
+            txt(ctx, Fonts.trim(textRenderer, t.m.description, textW), textX, t.y + 21, Theme.DIM);
+            txt(ctx, t.m.enabled ? "ON" : "OFF", textX, t.y + 37, t.m.enabled ? Gfx.lighten(accent, 0.35f) : 0xFF777487);
+            drawSwitch(ctx, t.x + t.w - 33, t.y + 8, on);
 
             if (t.ow > 0) {
                 boolean ho = in(mx, my, t.ox, t.oy - 1, t.ow, t.oh + 2);
@@ -369,9 +373,11 @@ public class ReefScreen extends Screen {
 
     private void scrollbar(DrawContext ctx) {
         if (maxScroll <= 0) return;
-        int barH = Math.max(18, ch() * ch() / (ch() + maxScroll));
+        int trackX = cx() + cw() + 2;
+        int barH = Math.max(24, ch() * ch() / (ch() + maxScroll));
         int barY = cy() + (int) ((ch() - barH) * (scroll / (float) maxScroll));
-        Gfx.rrect(ctx, cx() + cw() + 3, barY, 3, barH, 1, 0x88FFFFFF);
+        Gfx.rrect(ctx, trackX, cy(), 6, ch(), 3, 0x332FFFFFFF);
+        Gfx.rrectGrad(ctx, trackX, barY, 6, barH, 3, Gfx.lighten(Theme.accent(), 0.28f), Theme.accent());
     }
 
     private void renderRows(DrawContext ctx, int mx, int my, float dt) {
@@ -615,6 +621,14 @@ public class ReefScreen extends Screen {
         }
 
         if (optionsFor != null) { clickModal(mx, my); return true; }
+        if (maxScroll > 0 && in(mx, my, cx() + cw() - 2, cy(), 12, ch())) {
+            int barH = Math.max(24, ch() * ch() / (ch() + maxScroll));
+            int top = cy() + (int) ((ch() - barH) * (scroll / (float) maxScroll));
+            if (my < top) scroll = Math.max(0, scroll - ch());
+            else if (my > top + barH) scroll = Math.min(maxScroll, scroll + ch());
+            else draggingScrollBar = true;
+            return true;
+        }
 
         Section[] secs = Section.values();
         for (int i = 0; i < secs.length; i++) {
@@ -667,6 +681,12 @@ public class ReefScreen extends Screen {
 
     @Override
     public boolean mouseDragged(Click click, double offsetX, double offsetY) {
+        if (draggingScrollBar) {
+            int barH = Math.max(24, ch() * ch() / (ch() + maxScroll));
+            double p = Math.max(0, Math.min(1, (click.y() - cy() - barH / 2.0) / Math.max(1, ch() - barH)));
+            scroll = (int) Math.round(maxScroll * p);
+            return true;
+        }
         if (edit && dragging != null) {
             dragging.x = Math.max(0, Math.min(width - dragging.sw(), (int) click.x() - dragDX));
             dragging.y = Math.max(0, Math.min(height - dragging.sh(), (int) click.y() - dragDY));
@@ -679,6 +699,7 @@ public class ReefScreen extends Screen {
 
     @Override
     public boolean mouseReleased(Click click) {
+        if (draggingScrollBar) { draggingScrollBar = false; return true; }
         if (dragging != null || draggingRow != null || modalSliding) {
             snapDraggedHud();
             if (draggingRow != null) Visuals.save();
@@ -703,8 +724,8 @@ public class ReefScreen extends Screen {
             }
             return true;
         }
-        if (optionsFor == null) {
-            scroll = (int) Math.max(0, Math.min(maxScroll, scroll - verticalAmount * 16));
+        if (optionsFor == null && mouseX >= cx() - 4 && mouseX <= cx() + cw() + 12 && mouseY >= cy() && mouseY <= cy() + ch()) {
+            scroll = (int) Math.max(0, Math.min(maxScroll, scroll - verticalAmount * 24));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
