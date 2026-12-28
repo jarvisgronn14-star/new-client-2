@@ -329,6 +329,48 @@ public class ReefScreen extends Screen {
         if (optionsFor != null) renderModal(ctx, mx, my);
     }
 
+    /** Draw a tiny pixel-art symbol chosen from the module's purpose. */
+    private void drawModuleGlyph(DrawContext ctx, Module module, int x, int y, int color) {
+        String n = module.name.toLowerCase();
+        String[] p;
+        if (n.contains("totem") || n.contains("health") || n.contains("absorption") || n.contains("life"))
+            p = new String[] { "0011100", "0111110", "1111111", "1111111", "0111110", "0011100", "0001000" };
+        else if (n.contains("crystal") || n.contains("pearl") || n.contains("ender"))
+            p = new String[] { "0001000", "0011100", "0111110", "1111111", "0111110", "0011100", "0001000" };
+        else if (n.contains("armor") || n.contains("shield") || n.contains("durability"))
+            p = new String[] { "0001000", "0011100", "0111110", "1111111", "0111110", "0011100", "0001000" };
+        else if (n.contains("anchor") || n.contains("obsidian") || n.contains("block") || n.contains("chunk"))
+            p = new String[] { "0111110", "0100010", "0101010", "0101010", "0100010", "0111110", "0000000" };
+        else if (n.contains("potion") || n.contains("effect"))
+            p = new String[] { "0001000", "0011100", "0001000", "0011100", "0111110", "0111110", "0011100" };
+        else if (n.contains("compass") || n.contains("direction") || n.contains("yaw") || n.contains("pitch"))
+            p = new String[] { "0001000", "0011100", "0111110", "1101011", "0111110", "0011100", "0001000" };
+        else if (n.contains("clock") || n.contains("time") || n.contains("session") || n.contains("day"))
+            p = new String[] { "0011100", "0100010", "1001011", "1001011", "1000011", "0100010", "0011100" };
+        else if (n.contains("speed") || n.contains("movement") || n.contains("sprint") || n.contains("velocity"))
+            p = new String[] { "0000011", "0000110", "0001100", "0011110", "0111110", "1101100", "1001000" };
+        else if (n.contains("target") || n.contains("reach") || n.contains("attack") || n.contains("hit") || n.contains("kill") || n.contains("crit") || n.contains("cps") || n.contains("hurt"))
+            p = new String[] { "0011100", "0100010", "1001001", "1011101", "1001001", "0100010", "0011100" };
+        else if (n.contains("fps") || n.contains("ping") || n.contains("memory") || n.contains("counter") || n.contains("count"))
+            p = new String[] { "1000001", "1100011", "1010101", "1001001", "1010101", "1100011", "1000001" };
+        else if (n.contains("food") || n.contains("hunger") || n.contains("apple"))
+            p = new String[] { "0001000", "0011100", "0111110", "1111111", "1111111", "0111110", "0011100" };
+        else if (n.contains("weather") || n.contains("biome") || n.contains("world") || n.contains("dimension"))
+            p = new String[] { "0011100", "0100010", "1000001", "1011101", "1000001", "0100010", "0011100" };
+        else if (n.contains("coordinate") || n.contains("position") || n.contains("portal"))
+            p = new String[] { "1000001", "0100010", "0010100", "0001000", "0010100", "0100010", "1000001" };
+        else if (n.contains("bow") || n.contains("arrow"))
+            p = new String[] { "1000000", "0100000", "0010000", "0001000", "0010000", "0100000", "1000000" };
+        else
+            p = new String[] { "0011100", "0100010", "1000001", "1001001", "1000001", "0100010", "0011100" };
+
+        for (int row = 0; row < p.length; row++) {
+            for (int col = 0; col < p[row].length(); col++) {
+                if (p[row].charAt(col) == '1') ctx.fill(x + col * 2, y + row * 2, x + col * 2 + 2, y + row * 2 + 2, color);
+            }
+        }
+    }
+
     private void renderTiles(DrawContext ctx, int mx, int my, float dt) {
         int accent = Theme.accent();
         ctx.enableScissor(cx() - 4, cy(), cx() + cw() + 4, cy() + ch());
@@ -352,11 +394,11 @@ public class ReefScreen extends Screen {
             Gfx.rrectGrad(ctx, bx, by, bs, bs, 8,
                     Gfx.lerp(0x68503A8C, Gfx.lighten(ic, 0.35f), on), Gfx.lerp(0x68261552, Gfx.darken(ic, 0.15f), on));
             ctx.fill(bx + 6, by + 1, bx + bs - 6, by + 2, 0x38FFFFFF);
-            ctr(ctx, Gfx.initials(t.m.name), bx + bs / 2, by + 10, Gfx.lerp(0xFFFFFFFF, 0xFF140A2E, on));
+            drawModuleGlyph(ctx, t.m, bx + 4, by + 4, Gfx.lerp(0xFFE8E2FF, 0xFFFFFFFF, on));
 
             int textX = t.x + 36;
             int textW = Math.max(38, t.w - 76);
-            txs(ctx, Fonts.trim(textRenderer, t.m.name, textW), textX, t.y + 5, Theme.TEXT);
+            Fonts.drawBold(ctx, textRenderer, Fonts.trim(textRenderer, t.m.name, textW), textX, t.y + 5, Theme.TEXT, true);
             txt(ctx, Fonts.trim(textRenderer, t.m.description, textW), textX, t.y + 17, Theme.DIM);
             txt(ctx, t.m.enabled ? "ON" : "OFF", textX, t.y + 30, t.m.enabled ? Gfx.lighten(accent, 0.35f) : 0xFF777487);
             drawSwitch(ctx, t.x + t.w - 31, t.y + 6, on);
@@ -388,7 +430,7 @@ public class ReefScreen extends Screen {
             ri++;
             if (r.y + r.h < cy() - 4 || r.y > cy() + ch() + 4) continue;
             if (r.kind == 4) {
-                txt(ctx, Fonts.trim(textRenderer, r.label, r.w), r.x, r.y + 4, Theme.DIM);
+                Fonts.drawBold(ctx, textRenderer, Fonts.trim(textRenderer, r.label, r.w), r.x, r.y + 4, Gfx.lighten(Theme.DIM, 0.12f), true);
                 continue;
             }
             boolean hov = in(mx, my, r.x, r.y, r.w, r.h) && my >= cy() && my < cy() + ch() && r.kind != 8;
