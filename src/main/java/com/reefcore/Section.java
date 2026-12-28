@@ -6,7 +6,7 @@ public enum Section {
     HUD("HUD", "Live stats on screen", 0xFF3DA5FF),
     UTILITY("Utility", "Quality of life", 0xFF2ED47A),
     VISUALS("Visuals", "Graphics and performance", 0xFF9B7BFF),
-    SKY("Sky", "Change the menu backdrop", 0xFF5CD6FF),
+    SKY("Sky", "World sky and menu background", 0xFF5CD6FF),
     PACKS("Packs", "Turn resource packs on and off", 0xFFFF8A65),
     STYLE("Style", "Colours and HUD look", 0xFFC792EA);
 
