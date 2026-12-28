@@ -28,7 +28,7 @@ public final class SkyRenderer {
         if (matrices == null || consumers == null) return;
         // World render matrices are camera-relative. Center the dome on the camera
         // so stars surround the player instead of remaining around world origin.
-        var cameraPos = mc.player.getPos();
+        var cameraPos = mc.player.getCameraPosVec(1.0f);
         matrices.push();
         matrices.translate(cameraPos.x, cameraPos.y, cameraPos.z);
         MatrixStack.Entry entry = matrices.peek();
