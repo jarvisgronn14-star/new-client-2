@@ -24,6 +24,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.LinkedHashSet;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
@@ -35,6 +37,8 @@ import java.util.function.Supplier;
 /** The Fishlads menu: section rail, module tiles, settings pages, per-module options and an Edit HUD mode. */
 public class ReefScreen extends Screen {
     private static final int RAIL = 160;
+    private static final Set<String> FAVORITES = new LinkedHashSet<>();
+    private static final List<String> RECENT = new ArrayList<>();
 
     private static class Tile { int x, y, w, h; Module m; int ox, oy, ow, oh; }
 
@@ -52,6 +56,8 @@ public class ReefScreen extends Screen {
     private boolean edit = false;
     private boolean searchFocused = false;
     private String moduleSearch = "";
+    // 0 = all, 1 = favourites, 2 = enabled, 3 = recently used
+    private int moduleFilter = 0;
     private int scroll = 0, maxScroll = 0;
     private HudModule dragging;
     private int dragDX, dragDY;
@@ -101,10 +107,10 @@ public class ReefScreen extends Screen {
         wy = (height - wh) / 2;
     }
     private int cx() { return wx + RAIL + 10; }
-    private int cy() { return wy + 42; }
+    private int cy() { return wy + 68; }
     private int cw() { return Math.max(150, ww - RAIL - 20); }
     private int columns() { return cw() >= 520 ? 3 : (cw() >= 330 ? 2 : 1); }
-    private int ch() { return wh - 42 - 8; }
+    private int ch() { return wh - 68 - 8; }
     private int railStep() { return Math.max(18, Math.min(38, (wh - 120) / Section.values().length)); }
     private int railY(int i) { return wy + 76 + i * railStep(); }
     private int editX() { return wx + ww - 228; }
@@ -119,6 +125,9 @@ public class ReefScreen extends Screen {
                 String q = moduleSearch.toLowerCase();
                 if (!m.name.toLowerCase().contains(q) && !m.description.toLowerCase().contains(q)) continue;
             }
+            if (moduleFilter == 1 && !FAVORITES.contains(m.id)) continue;
+            if (moduleFilter == 2 && !m.enabled) continue;
+            if (moduleFilter == 3 && !RECENT.contains(m.id)) continue;
             Tile t = new Tile(); t.m = m; tiles.add(t);
         }
         int nRows = (tiles.size() + cols - 1) / cols;
@@ -197,7 +206,9 @@ public class ReefScreen extends Screen {
                 header("Your trail appears behind you while sprinting. Only you see this cosmetic effect.");
             }
             case SKY -> {
-                header("World sky - changes the sky while playing");
+                header("Live world atmosphere preview");
+                previewRow();
+                header("World sky - affects the in-game sky, fog and horizon");
                 String[] worldSkies = WorldEffects.skyNames();
                 for (int i = 0; i < worldSkies.length; i++) {
                     final int idx = i;
@@ -240,7 +251,7 @@ public class ReefScreen extends Screen {
         int y = cy() - scroll, start = y;
         for (Row r : rows) {
             r.x = cx(); r.w = cw();
-            r.h = r.kind == 4 ? 17 : (r.kind == 5 ? 28 : (r.kind == 8 ? (current == Section.TRAILS ? 64 : 30) : 26));
+            r.h = r.kind == 4 ? 17 : (r.kind == 5 ? 28 : (r.kind == 8 ? (current == Section.TRAILS ? 64 : (current == Section.SKY ? 76 : 30)) : 26));
             r.y = y;
             y += r.h + 3;
         }
@@ -321,6 +332,7 @@ public class ReefScreen extends Screen {
                     sx + 8, sy + 7, moduleSearch.isEmpty() ? Theme.DIM : Theme.TEXT);
         }
         ctx.fill(cx(), wy + 36, cx() + cw(), wy + 37, 0x28FFFFFF);
+        if (current.hasModules()) drawModuleFilters(ctx, mx, my);
         int enabledCount = (int) Modules.all().stream().filter(m -> m.enabled).count();
         String status = enabledCount + " ENABLED  /  " + Modules.all().size() + " MODULES";
         txt(ctx, status, wx + 18, wy + wh - 18, 0xFF8F89A7);
@@ -330,6 +342,21 @@ public class ReefScreen extends Screen {
         else { buildRows(); renderRows(ctx, hx, hy, dt); }
 
         if (optionsFor != null) renderModal(ctx, mx, my);
+    }
+
+    private void drawModuleFilters(DrawContext ctx, int mx, int my) {
+        String[] labels = { "ALL", "FAVOURITES", "ENABLED", "RECENT" };
+        int[] widths = { 42, 78, 62, 54 };
+        int x = cx(), y = wy + 42;
+        for (int i = 0; i < labels.length; i++) {
+            boolean selected = moduleFilter == i;
+            boolean hovered = in(mx, my, x, y, widths[i], 19);
+            int bg = selected ? Gfx.argb(0xD0, Theme.accent()) : (hovered ? 0xCC37334A : 0x88302C40);
+            Gfx.rrectGrad(ctx, x, y, widths[i], 19, 6, bg, selected ? Gfx.darken(Theme.accent(), 0.22f) : 0x88201D2C);
+            if (selected) ctx.fill(x + 7, y + 2, x + widths[i] - 7, y + 3, 0x66FFFFFF);
+            ctr(ctx, labels[i], x + widths[i] / 2, y + 6, selected ? 0xFFFFFFFF : 0xFFB5AFC8);
+            x += widths[i] + 5;
+        }
     }
 
     /** Compact pixel glyphs keep the navigation readable without generic coloured dots. */
@@ -424,6 +451,11 @@ public class ReefScreen extends Screen {
             Fonts.drawBold(ctx, textRenderer, Fonts.trim(textRenderer, t.m.name, textW), textX, t.y + 7, Theme.TEXT, false);
             txt(ctx, Fonts.trim(textRenderer, t.m.description, textW), textX, t.y + 22, Theme.DIM);
             txt(ctx, t.m.enabled ? "ENABLED" : "DISABLED", textX, t.y + 38, t.m.enabled ? Gfx.lighten(accent, 0.35f) : 0xFF89859A);
+            int starX = t.x + t.w - 51, starY = t.y + 10;
+            boolean favourite = FAVORITES.contains(t.m.id);
+            int starColor = favourite ? 0xFFFFD778 : 0xFF817B94;
+            for (int[] p : new int[][] { {2,0},{1,1},{2,1},{3,1},{0,2},{1,2},{2,2},{3,2},{4,2},{1,3},{2,3},{3,3},{2,4} })
+                ctx.fill(starX + p[0], starY + p[1], starX + p[0] + 2, starY + p[1] + 2, starColor);
             drawSwitch(ctx, t.x + t.w - 31, t.y + 6, on);
 
             if (t.ow > 0) {
@@ -509,7 +541,26 @@ public class ReefScreen extends Screen {
                     }
                 }
                 case 8 -> {
-                    if (current == Section.TRAILS) {
+                    if (current == Section.SKY) {
+                        int px = r.x + 12, py = r.y + 9;
+                        int sky = WorldEffects.skyTint();
+                        int fog = WorldEffects.fogTint();
+                        int horizon = WorldEffects.horizonTint();
+                        if (sky == 0) sky = 0xFF33405F;
+                        if (fog == 0) fog = 0xFF253047;
+                        if (horizon == 0) horizon = 0xFF8296B8;
+                        Gfx.rrectGrad(ctx, px, py, r.w - 24, r.h - 18, 7, sky, fog);
+                        ctx.fill(px + 1, py + 24, px + r.w - 25, py + r.h - 19, Gfx.argb(0xAA, horizon));
+                        long time = System.currentTimeMillis();
+                        for (int i = 0; i < 22; i++) {
+                            int sx = px + 12 + (i * 37 % Math.max(1, r.w - 50));
+                            int sy = py + 5 + (i * 17 % 20);
+                            int alpha = 120 + (int)(70 * (0.5 + 0.5 * Math.sin(time / 350.0 + i)));
+                            ctx.fill(sx, sy, sx + 2, sy + 2, Gfx.argb(alpha, 0xFFFFFF));
+                        }
+                        Fonts.drawBold(ctx, textRenderer, WorldEffects.skyNames()[WorldEffects.worldSky], px + 10, py + 8, 0xFFFFFFFF, true);
+                        txt(ctx, "LIVE WORLD PRESET PREVIEW  /  ATMOSPHERE + FOG", px + 10, py + 22, 0xFFE4E0F2);
+                    } else if (current == Section.TRAILS) {
                         int px = r.x + 14, py = r.y + 8;
                         Fonts.drawBold(ctx, textRenderer, "LIVE PREVIEW", px, py, 0xFFF3EEFF, false);
                         txt(ctx, WorldEffects.trailNames()[WorldEffects.trailStyle] + "  /  " + (WorldEffects.trailEnabled ? "ACTIVE" : "PAUSED"), px, py + 15, Theme.DIM);
@@ -686,8 +737,16 @@ public class ReefScreen extends Screen {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
-        if (click.button() != 0) return super.mouseClicked(click, doubled);
         double mx = click.x(), my = click.y();
+        if (click.button() == 1 && current.hasModules() && !edit && optionsFor == null) {
+            layout(); buildTiles();
+            for (Tile t : tiles) if (in(mx, my, t.x, t.y, t.w, t.h)) {
+                if (!FAVORITES.add(t.m.id)) FAVORITES.remove(t.m.id);
+                return true;
+            }
+            return true;
+        }
+        if (click.button() != 0) return super.mouseClicked(click, doubled);
         layout();
 
         if (edit) {
@@ -717,6 +776,10 @@ public class ReefScreen extends Screen {
             if (in(mx, my, wx + 10, railY(i), RAIL - 20, railStep() - 3)) { current = secs[i]; scroll = 0; searchFocused = false; return true; }
         }
         if (in(mx, my, editX(), editY(), 72, 18)) { edit = true; searchFocused = false; return true; }
+        if (current.hasModules() && in(mx, my, cx(), wy + 42, 250, 20)) {
+            int x = cx(); int[] widths = { 42, 78, 62, 54 };
+            for (int i = 0; i < widths.length; i++) { if (in(mx, my, x, wy + 42, widths[i], 19)) { moduleFilter = i; scroll = 0; return true; } x += widths[i] + 5; }
+        }
         int searchX = cx() + cw() - 142;
         if (current.hasModules() && in(mx, my, searchX, wy + 8, 136, 22)) { searchFocused = true; return true; }
         searchFocused = false;
@@ -727,7 +790,10 @@ public class ReefScreen extends Screen {
             buildTiles();
             for (Tile t : tiles) {
                 if (!in(mx, my, t.x, t.y, t.w, t.h)) continue;
+                if (in(mx, my, t.x + t.w - 55, t.y + 5, 22, 24)) { if (!FAVORITES.add(t.m.id)) FAVORITES.remove(t.m.id); return true; }
                 if (t.ow > 0 && in(mx, my, t.ox, t.oy - 1, t.ow, t.oh + 2)) { optionsFor = t.m; return true; }
+                RECENT.remove(t.m.id); RECENT.add(0, t.m.id);
+                while (RECENT.size() > 12) RECENT.remove(RECENT.size() - 1);
                 t.m.enabled = !t.m.enabled;
                 Config.save();
                 return true;
