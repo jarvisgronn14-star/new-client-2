@@ -29,16 +29,16 @@ public final class WorldEffects {
         double z = p.getZ() + back.z;
         double spread = 0.035;
         switch (trailStyle) {
-            case 0 -> mc.world.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 0, 0.025, 0);
-            case 1 -> mc.world.addParticle(ParticleTypes.PORTAL, x, y, z, 0, 0.035, 0);
-            case 2 -> mc.world.addParticle(ParticleTypes.END_ROD, x, y, z, 0, 0.025, 0);
-            case 3 -> mc.world.addParticle(ParticleTypes.FLAME, x, y, z, 0, 0.015, 0);
-            case 4 -> mc.world.addParticle(ParticleTypes.ELECTRIC_SPARK, x, y, z, 0, 0.025, 0);
-            default -> mc.world.addParticle(ParticleTypes.ENCHANT, x, y, z, 0, 0.08, 0);
+            case 0 -> mc.world.addParticleClient(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 0, 0.025, 0);
+            case 1 -> mc.world.addParticleClient(ParticleTypes.PORTAL, x, y, z, 0, 0.035, 0);
+            case 2 -> mc.world.addParticleClient(ParticleTypes.END_ROD, x, y, z, 0, 0.025, 0);
+            case 3 -> mc.world.addParticleClient(ParticleTypes.FLAME, x, y, z, 0, 0.015, 0);
+            case 4 -> mc.world.addParticleClient(ParticleTypes.ELECTRIC_SPARK, x, y, z, 0, 0.025, 0);
+            default -> mc.world.addParticleClient(ParticleTypes.ENCHANT, x, y, z, 0, 0.08, 0);
         }
         if (trailColor > 0) {
             int color = colors()[trailColor - 1];
-            mc.world.addParticle(new DustParticleEffect(color & 0xFFFFFF, 0.8f),
+            mc.world.addParticleClient(new DustParticleEffect(color & 0xFFFFFF, 0.8f),
                     x, y + 0.04, z, 0, 0.015, 0);
         }
     }
