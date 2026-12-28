@@ -7,6 +7,7 @@ import com.reefcore.Modules;
 import com.reefcore.Section;
 import com.reefcore.Theme;
 import com.reefcore.Visuals;
+import com.reefcore.WorldEffects;
 import com.reefcore.mods.HudModule;
 import com.reefcore.mods.Module;
 import net.minecraft.client.MinecraftClient;
