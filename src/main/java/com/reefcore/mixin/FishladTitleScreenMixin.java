@@ -38,13 +38,13 @@ public abstract class FishladTitleScreenMixin {
         ((FishladTitleScreenMixin)(Object)self).fishlad$addDrawableChild(ButtonWidget.builder(Text.literal("SINGLEPLAYER"),
                 b -> client.setScreen(new SelectWorldScreen(self)))
                 .dimensions(x, startY, buttonWidth, buttonHeight).build());
-        self.addDrawableChild(ButtonWidget.builder(Text.literal("MULTIPLAYER"),
+        ((FishladTitleScreenMixin)(Object)self).fishlad$addDrawableChild(ButtonWidget.builder(Text.literal("MULTIPLAYER"),
                 b -> client.setScreen(new MultiplayerScreen(self)))
                 .dimensions(x, startY + buttonHeight + gap, buttonWidth, buttonHeight).build());
-        self.addDrawableChild(ButtonWidget.builder(Text.literal("OPTIONS"),
+        ((FishladTitleScreenMixin)(Object)self).fishlad$addDrawableChild(ButtonWidget.builder(Text.literal("OPTIONS"),
                 b -> client.setScreen(new OptionsScreen(self, client.options)))
                 .dimensions(x, startY + (buttonHeight + gap) * 2, buttonWidth, buttonHeight).build());
-        self.addDrawableChild(ButtonWidget.builder(Text.literal("QUIT GAME"),
+        ((FishladTitleScreenMixin)(Object)self).fishlad$addDrawableChild(ButtonWidget.builder(Text.literal("QUIT GAME"),
                 b -> client.scheduleStop())
                 .dimensions(x, startY + (buttonHeight + gap) * 3, buttonWidth, buttonHeight).build());
     }
