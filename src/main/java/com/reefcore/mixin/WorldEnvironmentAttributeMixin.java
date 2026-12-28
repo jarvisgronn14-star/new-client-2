@@ -24,12 +24,15 @@ public abstract class WorldEnvironmentAttributeMixin {
         int sky = WorldEffects.skyTint();
         int fog = WorldEffects.fogTint();
         int horizon = WorldEffects.horizonTint();
+        Object vanilla = cir.getReturnValue();
+        int base = vanilla instanceof Integer value ? value : 0xFFFFFF;
+        // Blend with vanilla instead of replacing it: preserves the natural sky gradient and lighting.
         if (sky != 0 && attribute == EnvironmentAttributes.SKY_COLOR_VISUAL) {
-            cir.setReturnValue(sky & 0xFFFFFF);
+            cir.setReturnValue(WorldEffects.blendTint(base, sky, 0.34f) & 0xFFFFFF);
         } else if (fog != 0 && attribute == EnvironmentAttributes.FOG_COLOR_VISUAL) {
-            cir.setReturnValue(fog & 0xFFFFFF);
+            cir.setReturnValue(WorldEffects.blendTint(base, fog, 0.38f) & 0xFFFFFF);
         } else if (horizon != 0 && attribute == EnvironmentAttributes.SUNRISE_SUNSET_COLOR_VISUAL) {
-            cir.setReturnValue(horizon & 0xFFFFFF);
+            cir.setReturnValue(WorldEffects.blendTint(base, horizon, 0.48f) & 0xFFFFFF);
         }
     }
 }

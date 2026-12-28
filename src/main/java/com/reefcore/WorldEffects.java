@@ -75,7 +75,7 @@ public final class WorldEffects {
         };
     }
 
-    private static int blend(int a, int b, float t) {
+    public static int blendTint(int a, int b, float t) {
         t = Math.max(0f, Math.min(1f, t));
         int r = (int) (((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
         int g = (int) (((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
@@ -88,15 +88,15 @@ public final class WorldEffects {
         long clock = System.currentTimeMillis();
         float wave = (float) (0.5 + 0.5 * Math.sin(clock / 5200.0));
         return switch (worldSky) {
-            case 1 -> blend(0xFF30205F, 0xFF493078, wave * 0.35f);
-            case 2 -> blend(0xFF553078, 0xFF8B438F, wave * 0.48f);
-            case 3 -> blend(0xFFB85F65, 0xFFDB795A, wave * 0.28f);
+            case 1 -> blendTint(0xFF30205F, 0xFF493078, wave * 0.35f);
+            case 2 -> blendTint(0xFF553078, 0xFF8B438F, wave * 0.48f);
+            case 3 -> blendTint(0xFFB85F65, 0xFFDB795A, wave * 0.28f);
             case 4 -> 0xFF182443;
-            case 5 -> blend(0xFF287A70, 0xFF36A98D, wave);
-            case 6 -> blend(0xFF23658C, 0xFF3D91B4, wave * 0.45f);
-            case 7 -> blend(0xFF652B50, 0xFF943B68, wave * 0.38f);
-            case 8 -> blend(0xFFB95B25, 0xFFFFA83F, wave * 0.65f);
-            case 9 -> blend(0xFF244B68, 0xFF4385A8, wave * 0.45f);
+            case 5 -> blendTint(0xFF287A70, 0xFF36A98D, wave);
+            case 6 -> blendTint(0xFF23658C, 0xFF3D91B4, wave * 0.45f);
+            case 7 -> blendTint(0xFF652B50, 0xFF943B68, wave * 0.38f);
+            case 8 -> blendTint(0xFFB95B25, 0xFFFFA83F, wave * 0.65f);
+            case 9 -> blendTint(0xFF244B68, 0xFF4385A8, wave * 0.45f);
             default -> 0;
         };
     }
