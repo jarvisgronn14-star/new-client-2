@@ -4,7 +4,8 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "WorldEnvironmentAttributeMixin",
-    "PlayerGlassMaterialMixin"
+    "PlayerGlassMaterialMixin",
+    "FishladTitleScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
