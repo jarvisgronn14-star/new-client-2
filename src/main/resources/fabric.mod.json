@@ -2,12 +2,25 @@
   "schemaVersion": 1,
   "id": "reefclient",
   "version": "${version}",
-  "name": "Fishlads Client",
-  "description": "Fishlads Client: a PvP-focused client mod with 50+ HUD and utility modules, a sectioned menu, changeable sky backdrop, graphics settings and resource pack switcher. Press Right Shift.",
-  "authors": ["You"],
+  "name": "Apex Client",
+  "description": "Apex Client: a PvP-focused Minecraft client with custom HUD panels, module profiles, visual effects, world sky themes, graphics settings and resource pack controls. Press Right Shift.",
+  "authors": [
+    "You"
+  ],
   "license": "MIT",
   "environment": "client",
-  "entrypoints": { "client": ["com.reefcore.ReefMod"] },
-  "mixins": ["reefclient.mixins.json"],
-  "depends": { "fabricloader": ">=0.18.0", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
+  "entrypoints": {
+    "client": [
+      "com.reefcore.ReefMod"
+    ]
+  },
+  "mixins": [
+    "reefclient.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
 }
