@@ -63,6 +63,28 @@ public abstract class FishladTitleScreenMixin {
         context.drawTextWithShadow(client.textRenderer, Text.literal("CLIENT"), 28, 68, 0xFFB99BFF);
         context.drawTextWithShadow(client.textRenderer, Text.literal("A cleaner way to play."), 28, 91, 0xFFB9B4C8);
 
+        // Draw a custom client-style skin over the functional vanilla button hitboxes.
+        int buttonWidth = Math.min(250, Math.max(150, self.width - panelWidth - 32));
+        int buttonX = panelWidth + Math.max(12, (self.width - panelWidth - buttonWidth) / 2);
+        int buttonHeight = 26;
+        int gap = 9;
+        int startY = Math.max(48, self.height / 2 - 62);
+        String[] labels = {"SINGLEPLAYER", "MULTIPLAYER", "OPTIONS", "QUIT GAME"};
+        for (int i = 0; i < labels.length; i++) {
+            int by = startY + i * (buttonHeight + gap);
+            boolean hovered = mouseX >= buttonX && mouseX < buttonX + buttonWidth
+                    && mouseY >= by && mouseY < by + buttonHeight;
+            int bg = hovered ? 0xE52C2440 : 0xD9161422;
+            context.fill(buttonX, by, buttonX + buttonWidth, by + buttonHeight, bg);
+            context.fill(buttonX, by, buttonX + 2, by + buttonHeight,
+                    hovered ? 0xFFE0C7FF : 0xFF8E68D8);
+            context.fill(buttonX + 2, by, buttonX + buttonWidth, by + 1, 0x557E6B9E);
+            int labelWidth = client.textRenderer.getWidth(labels[i]);
+            context.drawTextWithShadow(client.textRenderer, Text.literal(labels[i]),
+                    buttonX + (buttonWidth - labelWidth) / 2, by + 9,
+                    hovered ? 0xFFFFFFFF : 0xFFE1D9F0);
+        }
+
         int footerY = self.height - 34;
         context.fill(28, footerY - 10, Math.min(panelWidth - 24, 210), footerY - 9, 0x665F5875);
         context.drawTextWithShadow(client.textRenderer, Text.literal("FISHLAD CLIENT  •  1.21.11"),
