@@ -108,7 +108,7 @@ public class ReefScreen extends Screen {
     }
     private int cx() { return wx + RAIL + 10; }
     private int cy() { return wy + 68; }
-    private int cw() { return Math.max(150, ww - RAIL - 20); }
+    private int cw() { return Math.max(1, ww - RAIL - 20); }
     private int columns() { return cw() >= 520 ? 3 : (cw() >= 330 ? 2 : 1); }
     private int ch() { return wh - 68 - 8; }
     private int railStep() { return Math.max(18, Math.min(38, (wh - 120) / Section.values().length)); }
@@ -119,7 +119,7 @@ public class ReefScreen extends Screen {
     // ---------------- module tiles ----------------
     private void buildTiles() {
         tiles.clear();
-        int cols = columns(), gap = 7, th = 54, tw = (cw() - gap * (cols - 1)) / cols;
+        int cols = columns(), gap = 8, th = 68, tw = (cw() - gap * (cols - 1)) / cols;
         for (Module m : Modules.bySection(current)) {
             if (!moduleSearch.isBlank()) {
                 String q = moduleSearch.toLowerCase();
@@ -140,8 +140,8 @@ public class ReefScreen extends Screen {
             t.y = cy() + (k / cols) * (th + gap) - scroll;
             t.w = tw; t.h = th;
             if (t.m instanceof HudModule) {
-                t.ow = tw("Options"); t.oh = 10;
-                t.ox = t.x + t.w - 46; t.oy = t.y + 33;
+                t.ow = tw("EDIT"); t.oh = 10;
+                t.ox = t.x + t.w - 44; t.oy = t.y + 50;
             } else { t.ow = 0; t.oh = 0; }
         }
     }
@@ -350,7 +350,7 @@ public class ReefScreen extends Screen {
         int enabledCount = (int) Modules.all().stream().filter(m -> m.enabled).count();
         String status = enabledCount + " ENABLED  /  " + Modules.all().size() + " MODULES";
         txt(ctx, status, wx + 18, wy + wh - 18, 0xFF8F89A7);
-        txt(ctx, "RIGHT SHIFT  •  OPEN MENU", wx + ww - 188, wy + wh - 18, 0xFF777487);
+        if (ww >= 480) txt(ctx, "RIGHT SHIFT  •  OPEN MENU", wx + ww - 188, wy + wh - 18, 0xFF777487);
 
         if (current.hasModules()) { buildTiles(); renderTiles(ctx, hx, hy, dt); }
         else { buildRows(); renderRows(ctx, hx, hy, dt); }
@@ -453,7 +453,7 @@ public class ReefScreen extends Screen {
             if (on > 0.02f) Gfx.rrect(ctx, t.x + 1, t.y + 8, 2, t.h - 16, 1, Gfx.argb((int) (255 * on), accent));
 
             // icon badge
-            int bx = t.x + 8, by = t.y + 15, bs = 24;
+            int bx = t.x + 8, by = t.y + 22, bs = 24;
             int ic = current.color | 0xFF000000;
             if (on > 0.02f) Gfx.glow(ctx, bx, by, bs, bs, 8, current.color & 0xFFFFFF, (int) (0x46 * on));
             Gfx.rrectGrad(ctx, bx, by, bs, bs, 8,
@@ -461,11 +461,12 @@ public class ReefScreen extends Screen {
             ctx.fill(bx + 6, by + 1, bx + bs - 6, by + 2, 0x38FFFFFF);
             drawModuleGlyph(ctx, t.m, bx + 4, by + 4, Gfx.lerp(0xFFE8E2FF, 0xFFFFFFFF, on));
 
-            int textX = t.x + 36;
-            int textW = Math.max(38, t.w - 76);
-            Fonts.drawBold(ctx, textRenderer, Fonts.trim(textRenderer, t.m.name, textW), textX, t.y + 7, Theme.TEXT, false);
-            txt(ctx, Fonts.trim(textRenderer, t.m.description, textW), textX, t.y + 22, Theme.DIM);
-            txt(ctx, t.m.enabled ? "ENABLED" : "DISABLED", textX, t.y + 38, t.m.enabled ? Gfx.lighten(accent, 0.35f) : 0xFF89859A);
+            int textX = t.x + 40;
+            int titleW = Math.max(30, t.w - 96);
+            int descW = Math.max(40, t.w - 52);
+            Fonts.drawBold(ctx, textRenderer, Fonts.trim(textRenderer, t.m.name, titleW), textX, t.y + 7, Theme.TEXT, false);
+            txt(ctx, Fonts.trim(textRenderer, t.m.description, descW), textX, t.y + 24, Theme.DIM);
+            txt(ctx, t.m.enabled ? "ENABLED" : "DISABLED", textX, t.y + 50, t.m.enabled ? Gfx.lighten(accent, 0.35f) : 0xFF89859A);
             int starX = t.x + t.w - 51, starY = t.y + 10;
             boolean favourite = FAVORITES.contains(t.m.id);
             int starColor = favourite ? 0xFFFFD778 : 0xFF817B94;
@@ -475,7 +476,7 @@ public class ReefScreen extends Screen {
 
             if (t.ow > 0) {
                 boolean ho = in(mx, my, t.ox, t.oy - 1, t.ow, t.oh + 2);
-                txt(ctx, "Options", t.ox, t.oy, ho ? 0xFFFFFFFF : Gfx.lighten(accent, 0.25f));
+                txt(ctx, "EDIT", t.ox, t.oy, ho ? 0xFFFFFFFF : Gfx.lighten(accent, 0.25f));
                 if (ho) ctx.fill(t.ox, t.oy + 10, t.ox + t.ow, t.oy + 11, Gfx.argb(0xAA, 0xFFFFFF));
             }
         }
