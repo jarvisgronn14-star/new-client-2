@@ -16,7 +16,7 @@ public final class WorldEffects {
     private WorldEffects() {}
 
     public static String[] trailNames() { return new String[] { "Smoke", "Portal", "Stars", "Flames", "Lightning", "Enchanted" }; }
-    public static String[] skyNames() { return new String[] { "Vanilla", "Galaxy", "Sunset", "Midnight", "Aurora", "Ocean" }; }
+    public static String[] skyNames() { return new String[] { "Vanilla", "Deep Space", "Nebula", "Ember Dusk", "Midnight", "Aurora", "Ocean Depths", "Crimson Void" }; }
     public static int[] colors() { return new int[] { 0xFFB68CFF, 0xFFFF55DD, 0xFF55AAFF, 0xFF55FFAA, 0xFFFFAA44 }; }
 
     public static void tick(MinecraftClient mc) {
@@ -46,11 +46,13 @@ public final class WorldEffects {
     /** ARGB tint applied to the vanilla sky dome. Zero means leave vanilla unchanged. */
     public static int skyTint() {
         return switch (worldSky) {
-            case 1 -> 0xFF583A91;
-            case 2 -> 0xFFE47B79;
-            case 3 -> 0xFF17264F;
-            case 4 -> 0xFF287F77;
-            case 5 -> 0xFF287EAA;
+            case 1 -> 0xFF30205F;
+            case 2 -> 0xFF553078;
+            case 3 -> 0xFFB85F65;
+            case 4 -> 0xFF182443;
+            case 5 -> 0xFF287A70;
+            case 6 -> 0xFF23658C;
+            case 7 -> 0xFF652B50;
             default -> 0;
         };
     }
