@@ -114,6 +114,35 @@ public final class Modules {
         });
         addSlot(new Combat.ArrowCounter(px(), py()));
         addSlot(new Combat.BowCharge(px(), py()));
+        lam("offhand", "Offhand Item", "Shows the item in your offhand.", Section.GEAR, false, "Offhand", mc -> {
+            ItemStack s = mc.player.getOffHandStack();
+            return s.isEmpty() ? "Empty" : s.getName().getString() + (s.getCount() > 1 ? " x" + s.getCount() : "");
+        });
+        lam("armorpercent", "Armor Durability", "Lowest remaining durability across equipped armor.", Section.GEAR, false, "Armor", mc -> {
+            int lowest = 100; boolean found = false;
+            for (var slot : Combat.ArmorStatus.SLOTS) {
+                ItemStack s = mc.player.getEquippedStack(slot);
+                if (!s.isEmpty() && s.isDamageable()) {
+                    found = true;
+                    lowest = Math.min(lowest, (s.getMaxDamage() - s.getDamage()) * 100 / s.getMaxDamage());
+                }
+            }
+            return found ? lowest + "%" : "No armor";
+        });
+        lam("shieldcount", "Shield Counter", "Shields remaining in your inventory.", Section.GEAR, false, "Shields", mc -> {
+            int n = 0; var inv = mc.player.getInventory();
+            for (int i = 0; i < inv.size(); i++) if (inv.getStack(i).isOf(Items.SHIELD)) n += inv.getStack(i).getCount();
+            return String.valueOf(n);
+        });
+        lam("totemoffhand", "Offhand Totem", "Shows whether a totem is equipped in your offhand.", Section.GEAR, false, "Offhand Totem", mc ->
+                mc.player.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING) ? "READY" : "NOT EQUIPPED");
+        lam("hotbaritems", "Hotbar Item Count", "Counts the item in your selected hotbar slot across inventory.", Section.GEAR, false, "Hotbar", mc -> {
+            ItemStack held = mc.player.getMainHandStack();
+            if (held.isEmpty()) return "Empty";
+            int n = 0; var inv = mc.player.getInventory();
+            for (int i = 0; i < inv.size(); i++) if (inv.getStack(i).isOf(held.getItem())) n += inv.getStack(i).getCount();
+            return n + "x " + held.getName().getString();
+        });
 
         // ================= HUD =================
         add(new LambdaHud("fps", "FPS", "Frames per second.", Section.HUD, 4, 4, true, "FPS",
@@ -214,6 +243,24 @@ public final class Modules {
             var inv = mc.player.getInventory();
             for (int i = 0; i < 36; i++) if (inv.getStack(i).isEmpty()) n++;
             return String.valueOf(n);
+        });
+        lam("pitch", "Pitch", "Your vertical camera angle.", Section.UTILITY, false, "Pitch", mc -> String.format("%.1f°", mc.player.getPitch()));
+        lam("yaw", "Yaw", "Your horizontal camera angle.", Section.UTILITY, false, "Yaw", mc -> String.format("%.1f°", mc.player.getYaw()));
+        lam("velocity", "Velocity", "Your current movement speed in blocks per second.", Section.UTILITY, false, "Velocity", mc -> {
+            var v = mc.player.getVelocity();
+            return String.format("%.2f b/s", Math.sqrt(v.x * v.x + v.z * v.z) * 20.0);
+        });
+        lam("dimension", "Dimension", "The dimension you're currently in.", Section.UTILITY, false, "Dimension", mc ->
+                cap(mc.world.getRegistryKey().getValue().getPath()));
+        lam("worldtime", "World Time", "In-game time in 24-hour format.", Section.UTILITY, false, "World Time", mc -> {
+            long t = Math.floorMod(mc.world.getTimeOfDay() + 6000L, 24000L);
+            return String.format("%02d:%02d", (t / 1000) % 24, (t % 1000) * 60 / 1000);
+        });
+        lam("foodlevel", "Food Level", "Your current hunger points.", Section.UTILITY, false, "Hunger", mc -> mc.player.getHungerManager().getFoodLevel() + "/20");
+        lam("absorption", "Absorption", "Your temporary absorption health.", Section.UTILITY, false, "Absorption", mc -> String.format("%.1f", mc.player.getAbsorptionAmount()));
+        lam("offhandcount", "Offhand Stack", "Count of the item held in your offhand.", Section.UTILITY, false, "Offhand", mc -> {
+            ItemStack s = mc.player.getOffHandStack();
+            return s.isEmpty() ? "Empty" : s.getCount() + "x " + s.getName().getString();
         });
     }
 
