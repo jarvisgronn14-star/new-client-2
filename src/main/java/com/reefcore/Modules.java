@@ -3,6 +3,7 @@ package com.reefcore;
 import com.reefcore.mods.*;
 import com.reefcore.mods.Module;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Direction;
 
 import java.time.LocalTime;
