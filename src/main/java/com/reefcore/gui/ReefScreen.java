@@ -312,12 +312,6 @@ public class ReefScreen extends Screen {
             txt(ctx, moduleSearch.isEmpty() ? "Search modules..." : Fonts.trim(textRenderer, moduleSearch, 105),
                     sx + 8, sy + 7, moduleSearch.isEmpty() ? Theme.DIM : Theme.TEXT);
         }
-        if (current.hasModules()) {
-            int sx = cx() + cw() - 142, sy = wy + 8;
-            Gfx.rrectGrad(ctx, sx, sy, 136, 22, 6, searchFocused ? 0xCC493080 : 0x88301E58, 0x8820123F);
-            txt(ctx, moduleSearch.isEmpty() ? "Search modules..." : Fonts.trim(textRenderer, moduleSearch, 105),
-                    sx + 8, sy + 7, moduleSearch.isEmpty() ? Theme.DIM : Theme.TEXT);
-        }
         ctx.fill(cx(), wy + 36, cx() + cw(), wy + 37, 0x1EFFFFFF);
 
         if (current.hasModules()) { buildTiles(); renderTiles(ctx, hx, hy, dt); }
@@ -572,7 +566,7 @@ public class ReefScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (searchFocused) {
-            if (keyCode == 256) { searchFocused = false; return true; }
+            if (keyCode == 256) { searchFocused = false; moduleSearch = ""; scroll = 0; return true; }
             if (keyCode == 259 && !moduleSearch.isEmpty()) {
                 moduleSearch = moduleSearch.substring(0, moduleSearch.length() - 1);
                 scroll = 0;
