@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "reefclient",
   "version": "${version}",
-  "name": "Apex Client",
-  "description": "Apex Client: a PvP-focused Minecraft client with custom HUD panels, module profiles, visual effects, world sky themes, graphics settings and resource pack controls. Press Right Shift.",
+  "name": "Fishlad Client",
+  "description": "Fishlad Client: a PvP-focused Minecraft client with custom HUD panels, module profiles, visual effects, world sky themes, graphics settings and resource pack controls. Press Right Shift.",
   "authors": [
     "You"
   ],
