@@ -23,14 +23,16 @@ public final class Profiles {
         boolean shadow, smoothFont, trailEnabled;
     }
 
-    private static final class ModuleState { boolean enabled, bg; int x, y, color; float scale; }\n\n    private Profiles() {}
+    private static final class ModuleState { boolean enabled, bg; int x, y, color; float scale; }
+
+    private Profiles() {}
 
     public static void apply(String name) {
         if ("Custom".equalsIgnoreCase(name)) { loadCustom(); return; }
         for (Module m : Modules.all()) m.enabled = false;
         if ("Crystal PvP".equals(name)) {
-            enable("cps", "keystrokes", "armor", "pvpitems", "targetinfo", "targetrange",
-                    "targetarmor", "attackcooldown", "hitcounter", "coords", "fps", "ping", "speed");
+            enable("cps", "keystrokes", "armor", "pvpitems", "target", "range",
+                    "targetarmor", "cooldown", "hits", "coords", "fps", "ping", "speed");
             Visuals.preset(0);
             WorldEffects.trailEnabled = true;
             WorldEffects.trailStyle = 2;
