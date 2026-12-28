@@ -89,6 +89,29 @@ public final class Modules {
             for (int i = 0; i < inv.size(); i++) if (inv.getStack(i).isOf(Items.RESPAWN_ANCHOR)) n += inv.getStack(i).getCount();
             return String.valueOf(n);
         });
+        lam("pearlcount", "Pearl Counter", "Ender pearls remaining in your inventory.", Section.GEAR, false, "Pearls", mc -> {
+            int n = 0; var inv = mc.player.getInventory();
+            for (int i = 0; i < inv.size(); i++) if (inv.getStack(i).isOf(Items.ENDER_PEARL)) n += inv.getStack(i).getCount();
+            return String.valueOf(n);
+        });
+        lam("gapplecount", "Golden Apple Counter", "Golden apples and enchanted golden apples remaining.", Section.GEAR, false, "Gapples", mc -> {
+            int n = 0; var inv = mc.player.getInventory();
+            for (int i = 0; i < inv.size(); i++) {
+                var stack = inv.getStack(i);
+                if (stack.isOf(Items.GOLDEN_APPLE) || stack.isOf(Items.ENCHANTED_GOLDEN_APPLE)) n += stack.getCount();
+            }
+            return String.valueOf(n);
+        });
+        lam("xpcount", "XP Bottle Counter", "Experience bottles remaining in your inventory.", Section.GEAR, false, "XP Bottles", mc -> {
+            int n = 0; var inv = mc.player.getInventory();
+            for (int i = 0; i < inv.size(); i++) if (inv.getStack(i).isOf(Items.EXPERIENCE_BOTTLE)) n += inv.getStack(i).getCount();
+            return String.valueOf(n);
+        });
+        lam("rocketcount", "Rocket Counter", "Firework rockets remaining in your inventory.", Section.GEAR, false, "Rockets", mc -> {
+            int n = 0; var inv = mc.player.getInventory();
+            for (int i = 0; i < inv.size(); i++) if (inv.getStack(i).isOf(Items.FIREWORK_ROCKET)) n += inv.getStack(i).getCount();
+            return String.valueOf(n);
+        });
         addSlot(new Combat.ArrowCounter(px(), py()));
         addSlot(new Combat.BowCharge(px(), py()));
 
