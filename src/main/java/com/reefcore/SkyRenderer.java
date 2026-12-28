@@ -46,10 +46,10 @@ public final class SkyRenderer {
             double dx = Math.cos(azimuth) * horizontal;
             double dy = Math.sin(elevation);
             double dz = Math.sin(azimuth) * horizontal;
-            double radius = 178.0 + random.nextDouble() * 10.0;
+            double radius = 112.0 + random.nextDouble() * 8.0;
             double x = dx * radius, y = dy * radius, z = dz * radius;
-            double size = 0.13 + random.nextDouble() * 0.23;
-            int alpha = (int)((125 + random.nextInt(131)) * pulse);
+            double size = 0.42 + random.nextDouble() * 0.62;
+            int alpha = (int)((190 + random.nextInt(66)) * pulse);
             int r = (int)(220 + (tintR - 220) * 0.22);
             int g = (int)(228 + (tintG - 228) * 0.22);
             int b = (int)(255 + (tintB - 255) * 0.22);
@@ -67,10 +67,10 @@ public final class SkyRenderer {
             double dx = Math.cos(azimuth) * Math.cos(el);
             double dy = Math.sin(el);
             double dz = Math.sin(azimuth) * Math.cos(el);
-            double radius = 174.0;
+            double radius = 108.0;
             double x = dx * radius, y = dy * radius, z = dz * radius;
-            double size = 0.8 + random.nextDouble() * 1.25;
-            int alpha = 34 + random.nextInt(46);
+            double size = 1.8 + random.nextDouble() * 2.4;
+            int alpha = 72 + random.nextInt(68);
             int rr = Math.min(255, (int)(tintR * 0.78 + 50));
             int gg = Math.min(255, (int)(tintG * 0.78 + 40));
             int bb = Math.min(255, (int)(tintB * 0.82 + 45));
