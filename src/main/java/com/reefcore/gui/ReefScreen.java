@@ -212,7 +212,7 @@ public class ReefScreen extends Screen {
                 cycleRow("Effect colour", () -> WorldEffects.playerFxColors()[WorldEffects.playerFxColor], () -> { WorldEffects.playerFxColor = (WorldEffects.playerFxColor + 1) % WorldEffects.playerFxColors().length; Config.save(); });
                 toggleRow("Show effects on yourself", () -> WorldEffects.playerFxSelf, v -> { WorldEffects.playerFxSelf = v; Config.save(); });
                 previewRow();
-                header("Glass Shimmer adds a cool crystal-like particle sheen around nearby players. These are particles, not a replacement player skin or shader.");
+                header("Glass Shimmer uses a translucent player render pass with a cool crystal tint, plus nearby particle highlights.");
             }
             case SKY -> {
                 header("Live world atmosphere preview");
