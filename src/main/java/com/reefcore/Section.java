@@ -7,6 +7,7 @@ public enum Section {
     UTILITY("Utility", "Quality of life", 0xFF2ED47A),
     VISUALS("Visuals", "Graphics and performance", 0xFF9B7BFF),
     TRAILS("Trails", "Movement effects and styles", 0xFFFF72C8),
+    PLAYER_FX("Player FX", "Cosmetic player effects", 0xFF70D9E8),
     SKY("Sky", "World sky and menu background", 0xFF5CD6FF),
     PACKS("Packs", "Turn resource packs on and off", 0xFFFF8A65),
     STYLE("Style", "Colours and HUD look", 0xFFC792EA),

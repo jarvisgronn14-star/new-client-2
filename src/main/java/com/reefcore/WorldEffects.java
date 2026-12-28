@@ -13,12 +13,19 @@ public final class WorldEffects {
     public static int worldSky = 0;
     public static float skyIntensity = 0.5f;
     public static boolean skyParticles = true;
+    public static boolean playerFxEnabled = false;
+    public static boolean playerFxSelf = true;
+    public static int playerFxStyle = 0;
+    public static int playerFxColor = 0;
     private static int tick;
 
     private WorldEffects() {}
 
     public static String[] trailNames() { return new String[] { "Smoke", "Portal", "Stars", "Flames", "Lightning", "Enchanted" }; }
     public static String[] skyNames() { return new String[] { "Vanilla", "Deep Space", "Nebula", "Ember Dusk", "Midnight", "Aurora", "Ocean Depths", "Crimson Void", "Solar Flare", "Arctic Dream" }; }
+    public static String[] playerFxNames() { return new String[] { "Glass Shimmer", "Prismatic", "Starlight", "Soft Halo" }; }
+    public static String[] playerFxColors() { return new String[] { "Ice", "Violet", "Rose", "Aqua", "Gold", "Theme" }; }
+    public static int playerFxTint() { return switch (playerFxColor) { case 1 -> 0xFFB68CFF; case 2 -> 0xFFFF78B8; case 3 -> 0xFF62D9FF; case 4 -> 0xFFFFC36A; case 5 -> Theme.accent(); default -> 0xFFBDEEFF; }; }
     public static int[] colors() { return new int[] { 0xFFB68CFF, 0xFFFF55DD, 0xFF55AAFF, 0xFF55FFAA, 0xFFFFAA44 }; }
 
     public static void tick(MinecraftClient mc) {
@@ -34,6 +41,31 @@ public final class WorldEffects {
             mc.world.addParticleClient(new DustParticleEffect(particleColor & 0xFFFFFF, 0.7f), sx, sy, sz, 0, 0.002, 0);
             if (worldSky == 1 || worldSky == 2 || worldSky == 5 || worldSky == 7)
                 mc.world.addParticleClient(ParticleTypes.END_ROD, sx, sy + 0.15, sz, 0, 0.006, 0);
+        }
+        if (playerFxEnabled && tick % 3 == 0) {
+            int tint = playerFxTint();
+            int rgb = tint & 0xFFFFFF;
+            int seen = 0;
+            for (var target : mc.world.getPlayers()) {
+                if (target == p && !playerFxSelf) continue;
+                if (target.squaredDistanceTo(p) > 24.0 * 24.0 || seen++ >= 12) continue;
+                double x = target.getX(), y = target.getY(), z = target.getZ();
+                double h = target.getHeight();
+                double phase = tick * 0.18 + target.getId();
+                if (playerFxStyle == 0) {
+                    mc.world.addParticleClient(new DustParticleEffect(rgb, 0.8f), x + Math.sin(phase) * 0.34, y + h * 0.58, z + Math.cos(phase) * 0.34, 0, 0.018, 0);
+                    mc.world.addParticleClient(ParticleTypes.END_ROD, x - Math.sin(phase) * 0.3, y + h * 0.28, z - Math.cos(phase) * 0.3, 0, 0.012, 0);
+                } else if (playerFxStyle == 1) {
+                    for (int k = 0; k < 3; k++) {
+                        double a = phase + k * Math.PI * 2.0 / 3.0;
+                        mc.world.addParticleClient(new DustParticleEffect(rgb, 0.72f), x + Math.cos(a) * 0.48, y + 0.16 + (k * 0.13), z + Math.sin(a) * 0.48, 0, 0.01, 0);
+                    }
+                } else if (playerFxStyle == 2) {
+                    mc.world.addParticleClient(ParticleTypes.END_ROD, x + Math.sin(phase) * 0.38, y + h * (0.25 + 0.55 * Math.abs(Math.sin(phase * 0.7))), z + Math.cos(phase) * 0.38, 0, 0.018, 0);
+                } else {
+                    mc.world.addParticleClient(new DustParticleEffect(rgb, 1.05f), x + Math.cos(phase) * 0.55, y + h + 0.08, z + Math.sin(phase) * 0.55, 0, 0.004, 0);
+                }
+            }
         }
         if (!trailEnabled || !p.isSprinting() || (tick & 1) != 0) return;
         Vec3d back = p.getRotationVec(1.0f).multiply(-0.28);

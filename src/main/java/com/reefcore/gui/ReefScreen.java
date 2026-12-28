@@ -205,6 +205,15 @@ public class ReefScreen extends Screen {
                 previewRow();
                 header("Your trail appears behind you while sprinting. Only you see this cosmetic effect.");
             }
+            case PLAYER_FX -> {
+                header("Player cosmetics - client-side visual effects");
+                toggleRow("Enable player effects", () -> WorldEffects.playerFxEnabled, v -> { WorldEffects.playerFxEnabled = v; Config.save(); });
+                cycleRow("Effect style", () -> WorldEffects.playerFxNames()[WorldEffects.playerFxStyle], () -> { WorldEffects.playerFxStyle = (WorldEffects.playerFxStyle + 1) % WorldEffects.playerFxNames().length; Config.save(); });
+                cycleRow("Effect colour", () -> WorldEffects.playerFxColors()[WorldEffects.playerFxColor], () -> { WorldEffects.playerFxColor = (WorldEffects.playerFxColor + 1) % WorldEffects.playerFxColors().length; Config.save(); });
+                toggleRow("Show effects on yourself", () -> WorldEffects.playerFxSelf, v -> { WorldEffects.playerFxSelf = v; Config.save(); });
+                previewRow();
+                header("Glass Shimmer adds a cool crystal-like particle sheen around nearby players. These are particles, not a replacement player skin or shader.");
+            }
             case SKY -> {
                 header("Live world atmosphere preview");
                 previewRow();
@@ -254,7 +263,7 @@ public class ReefScreen extends Screen {
         int y = cy() - scroll, start = y;
         for (Row r : rows) {
             r.x = cx(); r.w = cw();
-            r.h = r.kind == 4 ? 17 : (r.kind == 5 ? 28 : (r.kind == 8 ? (current == Section.TRAILS ? 64 : (current == Section.SKY ? 76 : 30)) : 26));
+            r.h = r.kind == 4 ? 17 : (r.kind == 5 ? 28 : (r.kind == 8 ? (current == Section.TRAILS ? 64 : (current == Section.SKY ? 76 : (current == Section.PLAYER_FX ? 64 : 30))) : 26));
             r.y = y;
             y += r.h + 3;
         }
@@ -544,7 +553,20 @@ public class ReefScreen extends Screen {
                     }
                 }
                 case 8 -> {
-                    if (current == Section.SKY) {
+                    if (current == Section.PLAYER_FX) {
+                        int px = r.x + 14, py = r.y + 8;
+                        Fonts.drawBold(ctx, textRenderer, "PLAYER FX PREVIEW", px, py, 0xFFF3EEFF, false);
+                        txt(ctx, WorldEffects.playerFxNames()[WorldEffects.playerFxStyle] + "  /  " + (WorldEffects.playerFxEnabled ? "ACTIVE" : "PAUSED"), px, py + 15, Theme.DIM);
+                        int bx = r.x + r.w - 105, by = r.y + 32, col = WorldEffects.playerFxTint();
+                        Gfx.rrectGrad(ctx, bx + 36, by - 13, 22, 38, 9, 0xFFE9E9F2, 0xFF8E8CA5);
+                        Gfx.rrect(ctx, bx + 39, by - 23, 16, 15, 7, 0xFFE9E9F2);
+                        for (int k = 0; k < 12; k++) {
+                            double a = k * Math.PI / 6 + System.currentTimeMillis() / 650.0;
+                            int sx = bx + 47 + (int)(Math.cos(a) * (24 + (k % 3) * 3));
+                            int sy = by + (int)(Math.sin(a) * (15 + (k % 2) * 3));
+                            Gfx.rrect(ctx, sx, sy, 3 + k % 2, 3 + k % 2, 2, Gfx.argb(210, col));
+                        }
+                    } else if (current == Section.SKY) {
                         int px = r.x + 12, py = r.y + 9;
                         int sky = WorldEffects.skyTint();
                         int fog = WorldEffects.fogTint();
