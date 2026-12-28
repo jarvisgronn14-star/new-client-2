@@ -96,7 +96,7 @@ public final class Profiles {
             Theme.accentIndex = Math.max(0, Math.min(Theme.ACCENTS.length - 1, s.accent));
             Theme.opacity = Math.max(30, Math.min(255, s.opacity));
             Theme.skyIndex = Math.max(0, s.sky);
-            WorldEffects.worldSky = Math.max(0, Math.min(7, s.worldSky));
+            WorldEffects.worldSky = Math.max(0, Math.min(9, s.worldSky));
             Theme.hudScale = Math.max(0.5f, Math.min(2f, s.hudScale));
             Theme.shadow = s.shadow; Theme.smoothFont = s.smoothFont;
             WorldEffects.trailEnabled = s.trailEnabled;
