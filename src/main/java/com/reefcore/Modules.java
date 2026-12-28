@@ -2,6 +2,7 @@ package com.reefcore;
 
 import com.reefcore.mods.*;
 import com.reefcore.mods.Module;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.Direction;
@@ -120,7 +121,7 @@ public final class Modules {
         });
         lam("armorpercent", "Armor Durability", "Lowest remaining durability across equipped armor.", Section.GEAR, false, "Armor", mc -> {
             int lowest = 100; boolean found = false;
-            for (var slot : Combat.ArmorStatus.SLOTS) {
+            for (var slot : new EquipmentSlot[] { EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET }) {
                 ItemStack s = mc.player.getEquippedStack(slot);
                 if (!s.isEmpty() && s.isDamageable()) {
                     found = true;
