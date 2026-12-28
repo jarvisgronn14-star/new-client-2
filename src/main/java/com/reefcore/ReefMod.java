@@ -34,6 +34,7 @@ public class ReefMod implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (menuKey.wasPressed()) mc.setScreen(new ReefScreen());
+            WorldEffects.tick(mc);
             for (Module m : Modules.all()) {
                 try { m.onTick(mc); } catch (Exception ignored) {}
             }
