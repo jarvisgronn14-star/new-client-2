@@ -8,7 +8,7 @@ public enum Section {
     VISUALS("Visuals", "Graphics and performance", 0xFF9B7BFF),
     SKY("Sky", "World sky and menu background", 0xFF5CD6FF),
     PACKS("Packs", "Turn resource packs on and off", 0xFFFF8A65),
-    STYLE("Style", "Colours and HUD look", 0xFFC792EA);
+    STYLE("Style", "Colours and HUD look", 0xFFC792EA),\n    PROFILES("Profiles", "Save and switch setups", 0xFFB68CFF);
 
     public final String title, subtitle;
     public final int color;
