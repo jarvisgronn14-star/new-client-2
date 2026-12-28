@@ -32,15 +32,19 @@ public final class Profiles {
         for (Module m : Modules.all()) m.enabled = false;
         if ("Crystal PvP".equals(name)) {
             enable("cps", "keystrokes", "armor", "pvpitems", "target", "range",
-                    "targetarmor", "cooldown", "hits", "coords", "fps", "ping", "speed");
+                    "targetarmor", "cooldown", "hits", "coords", "fps", "ping", "speed",
+                    "totemcount", "crystalcount", "obsidiancount", "anchorcount", "pearlcount",
+                    "gapplecount", "xpcount", "armorpercent", "totemoffhand", "offhand");
             Visuals.preset(0);
+            WorldEffects.worldSky = 1;
             WorldEffects.trailEnabled = true;
             WorldEffects.trailStyle = 2;
             Theme.accentIndex = 0;
         } else if ("Survival".equals(name)) {
             enable("fps", "coords", "ping", "direction", "biome", "clock", "day", "server", "health",
                     "hunger", "xp", "air", "gamemode", "chunk", "portal", "session", "helditem",
-                    "speed", "movement", "itemcount", "helddur", "freeslots", "potions");
+                    "speed", "movement", "itemcount", "helddur", "freeslots", "potions",
+                    "pitch", "yaw", "velocity", "dimension", "worldtime", "foodlevel", "absorption");
             Visuals.preset(1);
             WorldEffects.trailEnabled = false;
             Theme.accentIndex = 3;
