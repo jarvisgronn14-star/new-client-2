@@ -26,6 +26,11 @@ public final class SkyRenderer {
         MatrixStack matrices = context.matrices();
         VertexConsumerProvider consumers = context.consumers();
         if (matrices == null || consumers == null) return;
+        // World render matrices are camera-relative. Center the dome on the camera
+        // so stars surround the player instead of remaining around world origin.
+        var cameraPos = mc.gameRenderer.getCamera().getPos();
+        matrices.push();
+        matrices.translate(cameraPos.x, cameraPos.y, cameraPos.z);
         MatrixStack.Entry entry = matrices.peek();
         VertexConsumer lines = consumers.getBuffer(RenderLayers.linesTranslucent());
 
@@ -37,6 +42,7 @@ public final class SkyRenderer {
         float pulse = (float)(0.72 + 0.28 * Math.sin(clock / 1800.0));
         int theme = WorldEffects.skyTint();
         int tint = theme == 0 ? 0xFFB9C8FF : theme;
+        float intensity = Math.max(0.0f, Math.min(1.0f, WorldEffects.skyIntensity));
         int tintR = (tint >> 16) & 255, tintG = (tint >> 8) & 255, tintB = tint & 255;
 
         for (int i = 0; i < stars; i++) {
@@ -49,7 +55,7 @@ public final class SkyRenderer {
             double radius = 112.0 + random.nextDouble() * 8.0;
             double x = dx * radius, y = dy * radius, z = dz * radius;
             double size = 1.25 + random.nextDouble() * 1.35;
-            int alpha = (int)((190 + random.nextInt(66)) * pulse);
+            int alpha = (int)((190 + random.nextInt(66)) * pulse * intensity);
             int r = (int)(220 + (tintR - 220) * 0.22);
             int g = (int)(228 + (tintG - 228) * 0.22);
             int b = (int)(255 + (tintB - 255) * 0.22);
@@ -70,12 +76,13 @@ public final class SkyRenderer {
             double radius = 108.0;
             double x = dx * radius, y = dy * radius, z = dz * radius;
             double size = 4.0 + random.nextDouble() * 4.5;
-            int alpha = 72 + random.nextInt(68);
+            int alpha = (int)((72 + random.nextInt(68)) * intensity);
             int rr = Math.min(255, (int)(tintR * 0.78 + 50));
             int gg = Math.min(255, (int)(tintG * 0.78 + 40));
             int bb = Math.min(255, (int)(tintB * 0.82 + 45));
             cross(lines, entry, x, y, z, size, rr, gg, bb, alpha);
         }
+        matrices.pop();
     }
 
     private static void cross(VertexConsumer out, MatrixStack.Entry matrix,
