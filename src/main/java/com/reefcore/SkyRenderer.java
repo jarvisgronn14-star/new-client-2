@@ -48,7 +48,7 @@ public final class SkyRenderer {
             double dz = Math.sin(azimuth) * horizontal;
             double radius = 112.0 + random.nextDouble() * 8.0;
             double x = dx * radius, y = dy * radius, z = dz * radius;
-            double size = 0.42 + random.nextDouble() * 0.62;
+            double size = 1.25 + random.nextDouble() * 1.35;
             int alpha = (int)((190 + random.nextInt(66)) * pulse);
             int r = (int)(220 + (tintR - 220) * 0.22);
             int g = (int)(228 + (tintG - 228) * 0.22);
@@ -69,7 +69,7 @@ public final class SkyRenderer {
             double dz = Math.sin(azimuth) * Math.cos(el);
             double radius = 108.0;
             double x = dx * radius, y = dy * radius, z = dz * radius;
-            double size = 1.8 + random.nextDouble() * 2.4;
+            double size = 4.0 + random.nextDouble() * 4.5;
             int alpha = 72 + random.nextInt(68);
             int rr = Math.min(255, (int)(tintR * 0.78 + 50));
             int gg = Math.min(255, (int)(tintG * 0.78 + 40));
@@ -88,7 +88,7 @@ public final class SkyRenderer {
     private static void segment(VertexConsumer out, MatrixStack.Entry matrix,
                                 double x1, double y1, double z1, double x2, double y2, double z2,
                                 int red, int green, int blue, int alpha) {
-        out.vertex(matrix, (float)x1, (float)y1, (float)z1).color(red, green, blue, alpha).lineWidth(1.0f).normal(matrix, 0, 1, 0);
+        out.vertex(matrix, (float)x1, (float)y1, (float)z1).color(red, green, blue, alpha).lineWidth(2.0f).normal(matrix, 0, 1, 0);
         out.vertex(matrix, (float)x2, (float)y2, (float)z2).color(red, green, blue, alpha).lineWidth(1.0f).normal(matrix, 0, 1, 0);
     }
 }
