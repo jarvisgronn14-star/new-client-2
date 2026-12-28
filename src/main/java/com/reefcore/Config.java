@@ -28,6 +28,8 @@ public final class Config {
         public int trailStyle = 0;
         public int trailColor = 0;
         public int worldSky = 0;
+        public float skyIntensity = 0.5f;
+        public boolean skyParticles = true;
     }
 
     private Config() {}
@@ -47,6 +49,8 @@ public final class Config {
             WorldEffects.trailStyle = Math.max(0, Math.min(5, r.trailStyle));
             WorldEffects.trailColor = Math.max(0, Math.min(5, r.trailColor));
             WorldEffects.worldSky = Math.max(0, Math.min(9, r.worldSky));
+            WorldEffects.skyIntensity = Math.max(0f, Math.min(1f, r.skyIntensity));
+            WorldEffects.skyParticles = r.skyParticles;
             if (r.modules == null) return;
             for (Module m : Modules.all()) {
                 Entry e = r.modules.get(m.id);
@@ -64,6 +68,7 @@ public final class Config {
             Root r = new Root();
             r.accent = Theme.accentIndex; r.opacity = Theme.opacity; r.shadow = Theme.shadow; r.sky = Theme.skyIndex; r.hudScale = Theme.hudScale; r.smoothFont = Theme.smoothFont;
             r.trailEnabled = WorldEffects.trailEnabled; r.trailStyle = WorldEffects.trailStyle; r.trailColor = WorldEffects.trailColor; r.worldSky = WorldEffects.worldSky;
+            r.skyIntensity = WorldEffects.skyIntensity; r.skyParticles = WorldEffects.skyParticles;
             for (Module m : Modules.all()) {
                 Entry e = new Entry();
                 e.enabled = m.enabled;

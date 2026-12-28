@@ -11,6 +11,8 @@ public final class WorldEffects {
     public static int trailStyle = 0;
     public static int trailColor = 0;
     public static int worldSky = 0;
+    public static float skyIntensity = 0.5f;
+    public static boolean skyParticles = true;
     private static int tick;
 
     private WorldEffects() {}
@@ -20,9 +22,20 @@ public final class WorldEffects {
     public static int[] colors() { return new int[] { 0xFFB68CFF, 0xFFFF55DD, 0xFF55AAFF, 0xFF55FFAA, 0xFFFFAA44 }; }
 
     public static void tick(MinecraftClient mc) {
-        if (mc.player == null || mc.world == null || !trailEnabled || !mc.player.isSprinting()) return;
-        if ((tick++ & 1) != 0) return;
+        if (mc.player == null || mc.world == null) return;
+        tick++;
         var p = mc.player;
+        if (skyParticles && worldSky > 0 && tick % 8 == 0) {
+            double sx = p.getX() + (Math.random() - 0.5) * 30.0;
+            double sy = p.getY() + 9.0 + Math.random() * 13.0;
+            double sz = p.getZ() + (Math.random() - 0.5) * 30.0;
+            int tint = skyTint();
+            int particleColor = tint == 0 ? 0xB68CFF : tint;
+            mc.world.addParticleClient(new DustParticleEffect(particleColor & 0xFFFFFF, 0.7f), sx, sy, sz, 0, 0.002, 0);
+            if (worldSky == 1 || worldSky == 2 || worldSky == 5 || worldSky == 7)
+                mc.world.addParticleClient(ParticleTypes.END_ROD, sx, sy + 0.15, sz, 0, 0.006, 0);
+        }
+        if (!trailEnabled || !p.isSprinting() || (tick & 1) != 0) return;
         Vec3d back = p.getRotationVec(1.0f).multiply(-0.28);
         double x = p.getX() + back.x;
         double y = p.getY() + 0.12;

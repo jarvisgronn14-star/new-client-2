@@ -209,6 +209,9 @@ public class ReefScreen extends Screen {
                 header("Live world atmosphere preview");
                 previewRow();
                 header("World sky - affects the in-game sky, fog and horizon");
+                toggleRow("Ambient sky particles", () -> WorldEffects.skyParticles, v -> { WorldEffects.skyParticles = v; Config.save(); });
+                sliderRow("Atmosphere intensity", () -> WorldEffects.skyIntensity,
+                        v -> { WorldEffects.skyIntensity = (float) v; Config.save(); }, () -> Math.round(WorldEffects.skyIntensity * 100) + "%");
                 String[] worldSkies = WorldEffects.skyNames();
                 for (int i = 0; i < worldSkies.length; i++) {
                     final int idx = i;
