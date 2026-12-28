@@ -4,6 +4,7 @@ import com.reefcore.Config;
 import com.reefcore.Fonts;
 import com.reefcore.Gfx;
 import com.reefcore.Modules;
+import com.reefcore.Profiles;
 import com.reefcore.Section;
 import com.reefcore.Theme;
 import com.reefcore.Visuals;
