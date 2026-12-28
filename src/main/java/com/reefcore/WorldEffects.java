@@ -35,17 +35,17 @@ public final class WorldEffects {
         if (mc.player == null || mc.world == null) return;
         tick++;
         var p = mc.player;
-        if (skyParticles && worldSky > 0 && tick % 8 == 0) {
-            double sx = p.getX() + (Math.random() - 0.5) * 30.0;
-            double sy = p.getY() + 9.0 + Math.random() * 13.0;
-            double sz = p.getZ() + (Math.random() - 0.5) * 30.0;
+        if (skyParticles && worldSky > 0 && tick % 3 == 0) {
+            double sx = p.getX() + (Math.random() - 0.5) * 22.0;
+            double sy = p.getY() + 10.0 + Math.random() * 12.0;
+            double sz = p.getZ() + (Math.random() - 0.5) * 22.0;
             int tint = skyTint();
             int particleColor = tint == 0 ? 0xB68CFF : tint;
             mc.world.addParticleClient(new DustParticleEffect(particleColor & 0xFFFFFF, 0.7f), sx, sy, sz, 0, 0.002, 0);
             if (worldSky == 1 || worldSky == 2 || worldSky == 5 || worldSky == 7)
                 mc.world.addParticleClient(ParticleTypes.END_ROD, sx, sy + 0.15, sz, 0, 0.006, 0);
         }
-        if (playerFxEnabled && tick % 3 == 0) {
+        if (playerFxEnabled && tick % 2 == 0) {
             int tint = playerFxTint();
             int rgb = tint & 0xFFFFFF;
             int seen = 0;
@@ -70,18 +70,21 @@ public final class WorldEffects {
                 }
             }
         }
-        if (!trailEnabled || !p.isSprinting() || (tick & 1) != 0) return;
-        Vec3d back = p.getRotationVec(1.0f).multiply(-0.28);
+        if (!trailEnabled || !p.isSprinting()) return;
+        Vec3d velocity = p.getVelocity();
+        Vec3d horizontal = new Vec3d(velocity.x, 0.0, velocity.z);
+        if (horizontal.lengthSquared() < 0.0025) return;
+        Vec3d back = horizontal.normalize().multiply(-0.38);
         double x = p.getX() + back.x;
-        double y = p.getY() + 0.12;
+        double y = p.getY() + 0.10;
         double z = p.getZ() + back.z;
         double spread = 0.035;
         switch (trailStyle) {
             case 0 -> mc.world.addParticleClient(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 0, 0.025, 0);
             case 1 -> mc.world.addParticleClient(ParticleTypes.PORTAL, x, y, z, 0, 0.035, 0);
-            case 2 -> mc.world.addParticleClient(ParticleTypes.END_ROD, x, y, z, 0, 0.025, 0);
+            case 2 -> { mc.world.addParticleClient(ParticleTypes.END_ROD, x, y, z, 0, 0.035, 0); mc.world.addParticleClient(ParticleTypes.FIREWORK, x, y + 0.08, z, 0, 0.02, 0); }
             case 3 -> mc.world.addParticleClient(ParticleTypes.FLAME, x, y, z, 0, 0.015, 0);
-            case 4 -> mc.world.addParticleClient(ParticleTypes.ELECTRIC_SPARK, x, y, z, 0, 0.025, 0);
+            case 4 -> { mc.world.addParticleClient(ParticleTypes.ELECTRIC_SPARK, x, y, z, 0, 0.035, 0); mc.world.addParticleClient(ParticleTypes.ELECTRIC_SPARK, x + 0.08, y + 0.05, z - 0.08, 0, 0.025, 0); }
             default -> mc.world.addParticleClient(ParticleTypes.ENCHANT, x, y, z, 0, 0.08, 0);
         }
         if (trailColor > 0) {
