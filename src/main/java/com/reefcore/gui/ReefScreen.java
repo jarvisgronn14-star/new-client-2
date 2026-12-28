@@ -530,6 +530,17 @@ public class ReefScreen extends Screen {
         if (in(mx, my, x0 + b[2] - 82, by, 70, 20)) { optionsFor = null; Config.save(); }
     }
 
+    private void snapDraggedHud() {
+        if (dragging == null) return;
+        int sw = dragging.sw(), sh = dragging.sh();
+        if (Math.abs(dragging.x) <= 7) dragging.x = 0;
+        if (Math.abs(width - (dragging.x + sw)) <= 7) dragging.x = width - sw;
+        if (Math.abs(width / 2 - (dragging.x + sw / 2)) <= 6) dragging.x = width / 2 - sw / 2;
+        if (Math.abs(dragging.y) <= 7) dragging.y = 0;
+        if (Math.abs(height - (dragging.y + sh)) <= 7) dragging.y = height - sh;
+        if (Math.abs(height / 2 - (dragging.y + sh / 2)) <= 6) dragging.y = height / 2 - sh / 2;
+    }
+
     // ---------------- edit HUD mode ----------------
     private void renderEdit(DrawContext ctx, int mx, int my) {
         ctr(ctx, "Drag a panel to move it  -  scroll over a panel to make it bigger or smaller", width / 2, 12, 0xFFFFFFFF);
@@ -660,6 +671,7 @@ public class ReefScreen extends Screen {
     @Override
     public boolean mouseReleased(Click click) {
         if (dragging != null || draggingRow != null || modalSliding) {
+            snapDraggedHud();
             if (draggingRow != null) Visuals.save();
             draggingRow = null; dragging = null; modalSliding = false;
             Config.save();
