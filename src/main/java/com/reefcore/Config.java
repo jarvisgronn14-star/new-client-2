@@ -46,7 +46,7 @@ public final class Config {
             WorldEffects.trailEnabled = r.trailEnabled;
             WorldEffects.trailStyle = Math.max(0, Math.min(5, r.trailStyle));
             WorldEffects.trailColor = Math.max(0, Math.min(5, r.trailColor));
-            WorldEffects.worldSky = Math.max(0, Math.min(5, r.worldSky));
+            WorldEffects.worldSky = Math.max(0, Math.min(7, r.worldSky));
             if (r.modules == null) return;
             for (Module m : Modules.all()) {
                 Entry e = r.modules.get(m.id);
