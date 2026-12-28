@@ -8,7 +8,11 @@ import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
+import net.minecraft.client.gui.Element;
+import net.minecraft.client.gui.Drawable;
+import net.minecraft.client.gui.Selectable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Invoker;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -16,11 +20,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Replaces the vanilla title actions with a clean Fishlad Client front page. */
 @Mixin(TitleScreen.class)
 public abstract class FishladTitleScreenMixin {
+    @Invoker("clearChildren") protected abstract void fishlad$clearChildren();
+    @Invoker("addDrawableChild") protected abstract <T extends Element & Drawable & Selectable> T fishlad$addDrawableChild(T child);
     @Inject(method = "init", at = @At("TAIL"))
     private void fishlad$init(CallbackInfo ci) {
         TitleScreen self = (TitleScreen)(Object)this;
         MinecraftClient client = MinecraftClient.getInstance();
-        self.clearChildren();
+        ((FishladTitleScreenMixin)(Object)self).fishlad$clearChildren();
 
         int panelWidth = Math.max(150, self.width / 2);
         int buttonWidth = Math.min(250, Math.max(150, self.width - panelWidth - 32));
@@ -29,7 +35,7 @@ public abstract class FishladTitleScreenMixin {
         int gap = 9;
         int startY = Math.max(48, self.height / 2 - 62);
 
-        self.addDrawableChild(ButtonWidget.builder(Text.literal("SINGLEPLAYER"),
+        ((FishladTitleScreenMixin)(Object)self).fishlad$addDrawableChild(ButtonWidget.builder(Text.literal("SINGLEPLAYER"),
                 b -> client.setScreen(new SelectWorldScreen(self)))
                 .dimensions(x, startY, buttonWidth, buttonHeight).build());
         self.addDrawableChild(ButtonWidget.builder(Text.literal("MULTIPLAYER"),
