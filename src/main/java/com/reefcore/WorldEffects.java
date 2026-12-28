@@ -43,6 +43,34 @@ public final class WorldEffects {
         }
     }
 
+    /** Coordinated fog colour for the selected world atmosphere. */
+    public static int fogTint() {
+        return switch (worldSky) {
+            case 1 -> 0xFF17102F;
+            case 2 -> 0xFF302044;
+            case 3 -> 0xFF8B465A;
+            case 4 -> 0xFF101A31;
+            case 5 -> 0xFF1B554D;
+            case 6 -> 0xFF174A6A;
+            case 7 -> 0xFF401B36;
+            default -> 0;
+        };
+    }
+
+    /** Sunrise and sunset glow colour, coordinated with each sky preset. */
+    public static int horizonTint() {
+        return switch (worldSky) {
+            case 1 -> 0xFF65458F;
+            case 2 -> 0xFF9B5CB5;
+            case 3 -> 0xFFFF9A72;
+            case 4 -> 0xFF394A78;
+            case 5 -> 0xFF48C6A4;
+            case 6 -> 0xFF54B9D8;
+            case 7 -> 0xFFB94B78;
+            default -> 0;
+        };
+    }
+
     /** ARGB tint applied to the vanilla sky dome. Zero means leave vanilla unchanged. */
     public static int skyTint() {
         return switch (worldSky) {
