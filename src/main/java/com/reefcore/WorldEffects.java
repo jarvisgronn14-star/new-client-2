@@ -28,7 +28,7 @@ public final class WorldEffects {
     private static void spawnParticle(MinecraftClient mc, ParticleEffect effect,
                                       double x, double y, double z,
                                       double velocityX, double velocityY, double velocityZ) {
-        if (mc.world != null) mc.world.addParticleClient(effect, false, true,
+        if (mc.world != null) mc.world.addImportantParticleClient(effect,
                 x, y, z, velocityX, velocityY, velocityZ);
     }
 
@@ -45,12 +45,12 @@ public final class WorldEffects {
         tick++;
         var p = mc.player;
         if (skyParticles && worldSky > 0 && tick % 3 == 0) {
-            double sx = p.getX() + (Math.random() - 0.5) * 22.0;
-            double sy = p.getY() + 10.0 + Math.random() * 12.0;
-            double sz = p.getZ() + (Math.random() - 0.5) * 22.0;
+            double sx = p.getX() + (Math.random() - 0.5) * 16.0;
+            double sy = p.getY() + 8.0 + Math.random() * 10.0;
+            double sz = p.getZ() + (Math.random() - 0.5) * 16.0;
             int tint = skyTint();
             int particleColor = tint == 0 ? 0xB68CFF : tint;
-            spawnParticle(mc, new DustParticleEffect(particleColor & 0xFFFFFF, 0.7f), sx, sy, sz, 0, 0.002, 0);
+            spawnParticle(mc, new DustParticleEffect(particleColor & 0xFFFFFF, 1.15f), sx, sy, sz, 0, 0.002, 0);
             if (worldSky == 1 || worldSky == 2 || worldSky == 5 || worldSky == 7)
                 spawnParticle(mc, ParticleTypes.END_ROD, sx, sy + 0.15, sz, 0, 0.006, 0);
         }
@@ -65,12 +65,12 @@ public final class WorldEffects {
                 double h = target.getHeight();
                 double phase = tick * 0.18 + target.getId();
                 if (playerFxStyle == 0) {
-                    spawnParticle(mc, new DustParticleEffect(rgb, 0.8f), x + Math.sin(phase) * 0.34, y + h * 0.58, z + Math.cos(phase) * 0.34, 0, 0.018, 0);
+                    spawnParticle(mc, new DustParticleEffect(rgb, 1.15f), x + Math.sin(phase) * 0.34, y + h * 0.58, z + Math.cos(phase) * 0.34, 0, 0.018, 0);
                     spawnParticle(mc, ParticleTypes.END_ROD, x - Math.sin(phase) * 0.3, y + h * 0.28, z - Math.cos(phase) * 0.3, 0, 0.012, 0);
                 } else if (playerFxStyle == 1) {
                     for (int k = 0; k < 3; k++) {
                         double a = phase + k * Math.PI * 2.0 / 3.0;
-                        spawnParticle(mc, new DustParticleEffect(rgb, 0.72f), x + Math.cos(a) * 0.48, y + 0.16 + (k * 0.13), z + Math.sin(a) * 0.48, 0, 0.01, 0);
+                        spawnParticle(mc, new DustParticleEffect(rgb, 1.35f), x + Math.cos(a) * 0.48, y + 0.16 + (k * 0.13), z + Math.sin(a) * 0.48, 0, 0.01, 0);
                     }
                 } else if (playerFxStyle == 2) {
                     spawnParticle(mc, ParticleTypes.END_ROD, x + Math.sin(phase) * 0.38, y + h * (0.25 + 0.55 * Math.abs(Math.sin(phase * 0.7))), z + Math.cos(phase) * 0.38, 0, 0.018, 0);
@@ -98,7 +98,7 @@ public final class WorldEffects {
         }
         if (trailColor > 0) {
             int color = colors()[trailColor - 1];
-            spawnParticle(mc, new DustParticleEffect(color & 0xFFFFFF, 0.8f),
+            spawnParticle(mc, new DustParticleEffect(color & 0xFFFFFF, 1.15f),
                     x, y + 0.04, z, 0, 0.015, 0);
         }
     }
