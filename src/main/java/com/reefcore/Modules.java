@@ -134,6 +134,16 @@ public final class Modules {
             return s.isEmpty() ? null : s.getName().getString();
         });
 
+        lam("compass", "Compass", "An eight-direction compass with your heading.", Section.HUD, false, "Compass", mc -> {
+            int yaw = Math.floorMod(Math.round(mc.player.getYaw()), 360);
+            String[] directions = { "S", "SW", "W", "NW", "N", "NE", "E", "SE" };
+            return directions[Math.floorMod(Math.round(yaw / 45.0f), 8)] + "  " + yaw + "°";
+        });
+        lam("active", "Active Modules", "A live list of enabled non-HUD modules.", Section.HUD, false, "Active", mc ->
+                ALL.stream().filter(m -> m.enabled && !(m instanceof HudModule))
+                        .map(m -> m.name).sorted(String.CASE_INSENSITIVE_ORDER)
+                        .limit(6).collect(java.util.stream.Collectors.joining("  •  ")));
+
         // ================= UTILITY =================
         add(new Utility.AutoSprint());
         add(new Utility.Zoom());
