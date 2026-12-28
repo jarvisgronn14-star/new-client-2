@@ -16,7 +16,7 @@ public final class WorldEffects {
     private WorldEffects() {}
 
     public static String[] trailNames() { return new String[] { "Smoke", "Portal", "Stars", "Flames", "Lightning", "Enchanted" }; }
-    public static String[] skyNames() { return new String[] { "Vanilla", "Deep Space", "Nebula", "Ember Dusk", "Midnight", "Aurora", "Ocean Depths", "Crimson Void" }; }
+    public static String[] skyNames() { return new String[] { "Vanilla", "Deep Space", "Nebula", "Ember Dusk", "Midnight", "Aurora", "Ocean Depths", "Crimson Void", "Solar Flare", "Arctic Dream" }; }
     public static int[] colors() { return new int[] { 0xFFB68CFF, 0xFFFF55DD, 0xFF55AAFF, 0xFF55FFAA, 0xFFFFAA44 }; }
 
     public static void tick(MinecraftClient mc) {
@@ -53,6 +53,8 @@ public final class WorldEffects {
             case 5 -> 0xFF1B554D;
             case 6 -> 0xFF174A6A;
             case 7 -> 0xFF401B36;
+            case 8 -> 0xFF70401D;
+            case 9 -> 0xFF244B68;
             default -> 0;
         };
     }
@@ -67,20 +69,34 @@ public final class WorldEffects {
             case 5 -> 0xFF48C6A4;
             case 6 -> 0xFF54B9D8;
             case 7 -> 0xFFB94B78;
+            case 8 -> 0xFFFFC05C;
+            case 9 -> 0xFF8DD9F2;
             default -> 0;
         };
     }
 
-    /** ARGB tint applied to the vanilla sky dome. Zero means leave vanilla unchanged. */
+    private static int blend(int a, int b, float t) {
+        t = Math.max(0f, Math.min(1f, t));
+        int r = (int) (((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+        int g = (int) (((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+        int bl = (int) ((a & 255) * (1 - t) + (b & 255) * t);
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
+    }
+
+    /** Animated tint applied to the actual in-game sky dome. Zero leaves vanilla unchanged. */
     public static int skyTint() {
+        long clock = System.currentTimeMillis();
+        float wave = (float) (0.5 + 0.5 * Math.sin(clock / 5200.0));
         return switch (worldSky) {
-            case 1 -> 0xFF30205F;
-            case 2 -> 0xFF553078;
-            case 3 -> 0xFFB85F65;
+            case 1 -> blend(0xFF30205F, 0xFF493078, wave * 0.35f);
+            case 2 -> blend(0xFF553078, 0xFF8B438F, wave * 0.48f);
+            case 3 -> blend(0xFFB85F65, 0xFFDB795A, wave * 0.28f);
             case 4 -> 0xFF182443;
-            case 5 -> 0xFF287A70;
-            case 6 -> 0xFF23658C;
-            case 7 -> 0xFF652B50;
+            case 5 -> blend(0xFF287A70, 0xFF36A98D, wave);
+            case 6 -> blend(0xFF23658C, 0xFF3D91B4, wave * 0.45f);
+            case 7 -> blend(0xFF652B50, 0xFF943B68, wave * 0.38f);
+            case 8 -> blend(0xFFB95B25, 0xFFFFA83F, wave * 0.65f);
+            case 9 -> blend(0xFF244B68, 0xFF4385A8, wave * 0.45f);
             default -> 0;
         };
     }
