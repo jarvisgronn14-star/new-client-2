@@ -50,9 +50,9 @@ public final class WorldEffects {
             double sz = p.getZ() + (Math.random() - 0.5) * 22.0;
             int tint = skyTint();
             int particleColor = tint == 0 ? 0xB68CFF : tint;
-            mc.world.addParticleClient(new DustParticleEffect(particleColor & 0xFFFFFF, 0.7f), sx, sy, sz, 0, 0.002, 0);
+            spawnParticle(mc, new DustParticleEffect(particleColor & 0xFFFFFF, 0.7f), sx, sy, sz, 0, 0.002, 0);
             if (worldSky == 1 || worldSky == 2 || worldSky == 5 || worldSky == 7)
-                mc.world.addParticleClient(ParticleTypes.END_ROD, sx, sy + 0.15, sz, 0, 0.006, 0);
+                spawnParticle(mc, ParticleTypes.END_ROD, sx, sy + 0.15, sz, 0, 0.006, 0);
         }
         if (playerFxEnabled && tick % 2 == 0) {
             int tint = playerFxTint();
@@ -65,17 +65,17 @@ public final class WorldEffects {
                 double h = target.getHeight();
                 double phase = tick * 0.18 + target.getId();
                 if (playerFxStyle == 0) {
-                    mc.world.addParticleClient(new DustParticleEffect(rgb, 0.8f), x + Math.sin(phase) * 0.34, y + h * 0.58, z + Math.cos(phase) * 0.34, 0, 0.018, 0);
-                    mc.world.addParticleClient(ParticleTypes.END_ROD, x - Math.sin(phase) * 0.3, y + h * 0.28, z - Math.cos(phase) * 0.3, 0, 0.012, 0);
+                    spawnParticle(mc, new DustParticleEffect(rgb, 0.8f), x + Math.sin(phase) * 0.34, y + h * 0.58, z + Math.cos(phase) * 0.34, 0, 0.018, 0);
+                    spawnParticle(mc, ParticleTypes.END_ROD, x - Math.sin(phase) * 0.3, y + h * 0.28, z - Math.cos(phase) * 0.3, 0, 0.012, 0);
                 } else if (playerFxStyle == 1) {
                     for (int k = 0; k < 3; k++) {
                         double a = phase + k * Math.PI * 2.0 / 3.0;
-                        mc.world.addParticleClient(new DustParticleEffect(rgb, 0.72f), x + Math.cos(a) * 0.48, y + 0.16 + (k * 0.13), z + Math.sin(a) * 0.48, 0, 0.01, 0);
+                        spawnParticle(mc, new DustParticleEffect(rgb, 0.72f), x + Math.cos(a) * 0.48, y + 0.16 + (k * 0.13), z + Math.sin(a) * 0.48, 0, 0.01, 0);
                     }
                 } else if (playerFxStyle == 2) {
-                    mc.world.addParticleClient(ParticleTypes.END_ROD, x + Math.sin(phase) * 0.38, y + h * (0.25 + 0.55 * Math.abs(Math.sin(phase * 0.7))), z + Math.cos(phase) * 0.38, 0, 0.018, 0);
+                    spawnParticle(mc, ParticleTypes.END_ROD, x + Math.sin(phase) * 0.38, y + h * (0.25 + 0.55 * Math.abs(Math.sin(phase * 0.7))), z + Math.cos(phase) * 0.38, 0, 0.018, 0);
                 } else {
-                    mc.world.addParticleClient(new DustParticleEffect(rgb, 1.05f), x + Math.cos(phase) * 0.55, y + h + 0.08, z + Math.sin(phase) * 0.55, 0, 0.004, 0);
+                    spawnParticle(mc, new DustParticleEffect(rgb, 1.05f), x + Math.cos(phase) * 0.55, y + h + 0.08, z + Math.sin(phase) * 0.55, 0, 0.004, 0);
                 }
             }
         }
@@ -89,16 +89,16 @@ public final class WorldEffects {
         double z = p.getZ() + back.z;
         double spread = 0.035;
         switch (trailStyle) {
-            case 0 -> mc.world.addParticleClient(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 0, 0.025, 0);
-            case 1 -> mc.world.addParticleClient(ParticleTypes.PORTAL, x, y, z, 0, 0.035, 0);
-            case 2 -> { mc.world.addParticleClient(ParticleTypes.END_ROD, x, y, z, 0, 0.035, 0); mc.world.addParticleClient(ParticleTypes.FIREWORK, x, y + 0.08, z, 0, 0.02, 0); }
-            case 3 -> mc.world.addParticleClient(ParticleTypes.FLAME, x, y, z, 0, 0.015, 0);
-            case 4 -> { mc.world.addParticleClient(ParticleTypes.ELECTRIC_SPARK, x, y, z, 0, 0.035, 0); mc.world.addParticleClient(ParticleTypes.ELECTRIC_SPARK, x + 0.08, y + 0.05, z - 0.08, 0, 0.025, 0); }
-            default -> mc.world.addParticleClient(ParticleTypes.ENCHANT, x, y, z, 0, 0.08, 0);
+            case 0 -> spawnParticle(mc, ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 0, 0.025, 0);
+            case 1 -> spawnParticle(mc, ParticleTypes.PORTAL, x, y, z, 0, 0.035, 0);
+            case 2 -> { spawnParticle(mc, ParticleTypes.END_ROD, x, y, z, 0, 0.035, 0); spawnParticle(mc, ParticleTypes.FIREWORK, x, y + 0.08, z, 0, 0.02, 0); }
+            case 3 -> spawnParticle(mc, ParticleTypes.FLAME, x, y, z, 0, 0.015, 0);
+            case 4 -> { spawnParticle(mc, ParticleTypes.ELECTRIC_SPARK, x, y, z, 0, 0.035, 0); spawnParticle(mc, ParticleTypes.ELECTRIC_SPARK, x + 0.08, y + 0.05, z - 0.08, 0, 0.025, 0); }
+            default -> spawnParticle(mc, ParticleTypes.ENCHANT, x, y, z, 0, 0.08, 0);
         }
         if (trailColor > 0) {
             int color = colors()[trailColor - 1];
-            mc.world.addParticleClient(new DustParticleEffect(color & 0xFFFFFF, 0.8f),
+            spawnParticle(mc, new DustParticleEffect(color & 0xFFFFFF, 0.8f),
                     x, y + 0.04, z, 0, 0.015, 0);
         }
     }
