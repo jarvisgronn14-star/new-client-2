@@ -376,7 +376,7 @@ public class ReefScreen extends Screen {
         int trackX = cx() + cw() + 2;
         int barH = Math.max(24, ch() * ch() / (ch() + maxScroll));
         int barY = cy() + (int) ((ch() - barH) * (scroll / (float) maxScroll));
-        Gfx.rrect(ctx, trackX, cy(), 6, ch(), 3, 0x332FFFFFFF);
+        Gfx.rrect(ctx, trackX, cy(), 6, ch(), 3, 0x33222222);
         Gfx.rrectGrad(ctx, trackX, barY, 6, barH, 3, Gfx.lighten(Theme.accent(), 0.28f), Theme.accent());
     }
 
