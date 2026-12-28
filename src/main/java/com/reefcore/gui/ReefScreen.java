@@ -340,9 +340,9 @@ public class ReefScreen extends Screen {
         ctx.fill(editX() + 6, editY() + 1, editX() + 66, editY() + 2, 0x44FFFFFF);
         ctr(ctx, "Edit HUD", editX() + 36, editY() + 5, 0xFFFFFFFF);
         if (current.hasModules()) {
-            int sx = cx() + cw() - 142, sy = wy + 8;
-            Gfx.rrectGrad(ctx, sx, sy, 136, 22, 6, searchFocused ? 0xFF302A4A : 0xCC211F32, 0xCC171625);
-            txt(ctx, moduleSearch.isEmpty() ? "Search modules..." : Fonts.trim(textRenderer, moduleSearch, 105),
+            int sw = searchWidth(), sx = cx() + cw() - sw, sy = wy + 8;
+            Gfx.rrectGrad(ctx, sx, sy, sw, 22, 6, searchFocused ? 0xFF302A4A : 0xCC211F32, 0xCC171625);
+            txt(ctx, moduleSearch.isEmpty() ? Fonts.trim(textRenderer, "Search...", Math.max(1, sw - 16)) : Fonts.trim(textRenderer, moduleSearch, Math.max(1, sw - 16)),
                     sx + 8, sy + 7, moduleSearch.isEmpty() ? Theme.DIM : Theme.TEXT);
         }
         ctx.fill(cx(), wy + 36, cx() + cw(), wy + 37, 0x28FFFFFF);
@@ -358,9 +358,13 @@ public class ReefScreen extends Screen {
         if (optionsFor != null) renderModal(ctx, mx, my);
     }
 
+    private int[] filterWidths() { return cw() < 240 ? new int[] { 26, 28, 24, 28 } : new int[] { 42, 78, 62, 54 }; }
+    private String[] filterLabels() { return cw() < 240 ? new String[] { "ALL", "FAV", "ON", "REC" } : new String[] { "ALL", "FAVOURITES", "ENABLED", "RECENT" }; }
+    private int searchWidth() { return Math.max(1, Math.min(136, cw())); }
+
     private void drawModuleFilters(DrawContext ctx, int mx, int my) {
-        String[] labels = { "ALL", "FAVOURITES", "ENABLED", "RECENT" };
-        int[] widths = { 42, 78, 62, 54 };
+        String[] labels = filterLabels();
+        int[] widths = filterWidths();
         int x = cx(), y = wy + 42;
         for (int i = 0; i < labels.length; i++) {
             boolean selected = moduleFilter == i;
@@ -806,11 +810,11 @@ public class ReefScreen extends Screen {
         }
         if (in(mx, my, editX(), editY(), 72, 18)) { edit = true; searchFocused = false; return true; }
         if (current.hasModules() && in(mx, my, cx(), wy + 42, 250, 20)) {
-            int x = cx(); int[] widths = { 42, 78, 62, 54 };
+            int x = cx(); int[] widths = filterWidths();
             for (int i = 0; i < widths.length; i++) { if (in(mx, my, x, wy + 42, widths[i], 19)) { moduleFilter = i; scroll = 0; return true; } x += widths[i] + 5; }
         }
-        int searchX = cx() + cw() - 142;
-        if (current.hasModules() && in(mx, my, searchX, wy + 8, 136, 22)) { searchFocused = true; return true; }
+        int searchW = searchWidth(), searchX = cx() + cw() - searchW;
+        if (current.hasModules() && in(mx, my, searchX, wy + 8, searchW, 22)) { searchFocused = true; return true; }
         searchFocused = false;
 
         if (my < cy() || my >= cy() + ch()) return true;
