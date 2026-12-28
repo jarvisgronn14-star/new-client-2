@@ -3,6 +3,7 @@ package com.reefcore;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.reefcore.mods.Module;
+import com.reefcore.mods.HudModule;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.nio.file.Files;
@@ -16,13 +17,13 @@ public final class Profiles {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static final class Snapshot {
-        Map<String, Boolean> modules = new LinkedHashMap<>();
+        Map<String, ModuleState> modules = new LinkedHashMap<>();
         int accent, opacity, sky, worldSky, trailStyle, trailColor;
         float hudScale;
         boolean shadow, smoothFont, trailEnabled;
     }
 
-    private Profiles() {}
+    private static final class ModuleState { boolean enabled, bg; int x, y, color; float scale; }\n\n    private Profiles() {}
 
     public static void apply(String name) {
         if ("Custom".equalsIgnoreCase(name)) { loadCustom(); return; }
@@ -55,7 +56,14 @@ public final class Profiles {
 
     private static Snapshot capture() {
         Snapshot s = new Snapshot();
-        for (Module m : Modules.all()) s.modules.put(m.id, m.enabled);
+        for (Module m : Modules.all()) {
+            ModuleState state = new ModuleState();
+            state.enabled = m.enabled;
+            if (m instanceof HudModule h) {
+                state.x = h.x; state.y = h.y; state.bg = h.bg; state.color = h.colorIdx; state.scale = h.scale;
+            }
+            s.modules.put(m.id, state);
+        }
         s.accent = Theme.accentIndex; s.opacity = Theme.opacity; s.sky = Theme.skyIndex;
         s.worldSky = WorldEffects.worldSky; s.trailEnabled = WorldEffects.trailEnabled;
         s.trailStyle = WorldEffects.trailStyle; s.trailColor = WorldEffects.trailColor;
@@ -73,11 +81,19 @@ public final class Profiles {
             if (!Files.exists(FILE)) return;
             Snapshot s = GSON.fromJson(Files.readString(FILE), Snapshot.class);
             if (s == null) return;
-            for (Module m : Modules.all()) m.enabled = s.modules != null && Boolean.TRUE.equals(s.modules.get(m.id));
+            for (Module m : Modules.all()) {
+                ModuleState state = s.modules == null ? null : s.modules.get(m.id);
+                if (state == null) continue;
+                m.enabled = state.enabled;
+                if (m instanceof HudModule h) {
+                    h.x = state.x; h.y = state.y; h.bg = state.bg; h.colorIdx = state.color;
+                    h.scale = Math.max(0.5f, Math.min(2f, state.scale <= 0 ? 1f : state.scale));
+                }
+            }
             Theme.accentIndex = Math.max(0, Math.min(Theme.ACCENTS.length - 1, s.accent));
             Theme.opacity = Math.max(30, Math.min(255, s.opacity));
             Theme.skyIndex = Math.max(0, s.sky);
-            Theme.worldSky = Math.max(0, Math.min(5, s.worldSky));
+            WorldEffects.worldSky = Math.max(0, Math.min(5, s.worldSky));
             Theme.hudScale = Math.max(0.5f, Math.min(2f, s.hudScale));
             Theme.shadow = s.shadow; Theme.smoothFont = s.smoothFont;
             WorldEffects.trailEnabled = s.trailEnabled;
