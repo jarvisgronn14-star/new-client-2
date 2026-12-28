@@ -146,6 +146,15 @@ public class ReefScreen extends Screen {
         rows.clear();
         var o = MinecraftClient.getInstance().options;
         switch (current) {
+            case PROFILES -> {
+                header("Quick setups - switch your whole client style");
+                buttonRow("Crystal PvP - combat HUD and performance focus", "LOAD", () -> Profiles.apply("Crystal PvP"));
+                buttonRow("Survival - useful information and balanced visuals", "LOAD", () -> Profiles.apply("Survival"));
+                buttonRow("Performance - lightweight settings for higher FPS", "LOAD", () -> Profiles.apply("Performance"));
+                buttonRow("Save current setup to Custom", "SAVE", () -> Profiles.saveCustom());
+                buttonRow("Load your saved Custom setup", "LOAD", () -> Profiles.loadCustom());
+                header("Profiles change client modules, HUD and visual settings.");
+            }
             case VISUALS -> {
                 header("Presets - set many options at once");
                 buttonRow("Performance  (short distance, minimal particles)", "APPLY", () -> { Visuals.preset(0); Visuals.save(); });
@@ -268,7 +277,7 @@ public class ReefScreen extends Screen {
         Gfx.rrectGrad(ctx, wx, wy, RAIL, wh, 10, 0xE4180C38, 0xEA0A0420);
         ctx.fillGradient(wx + RAIL - 10, wy, wx + RAIL, wy + wh, 0xE4180C38, 0xEA0A0420);
         ctx.fill(wx + RAIL, wy + 10, wx + RAIL + 1, wy + wh - 10, 0x26FFFFFF);
-        Fonts.drawBold(ctx, textRenderer, "FISHLADS", wx + 14, wy + 11, accent, true);
+        Fonts.drawBold(ctx, textRenderer, "APEX", wx + 14, wy + 11, accent, true);
         txt(ctx, "CLIENT", wx + 14, wy + 23, Theme.DIM);
         ctx.fill(wx + 14, wy + 36, wx + RAIL - 14, wy + 37, 0x22FFFFFF);
 
@@ -296,6 +305,12 @@ public class ReefScreen extends Screen {
         Gfx.rrectGrad(ctx, editX(), editY(), 72, 18, 6, Gfx.lighten(accent, 0.22f + 0.18f * he), Gfx.darken(accent, 0.28f));
         ctx.fill(editX() + 6, editY() + 1, editX() + 66, editY() + 2, 0x44FFFFFF);
         ctr(ctx, "Edit HUD", editX() + 36, editY() + 5, 0xFFFFFFFF);
+        if (current.hasModules()) {
+            int sx = cx() + cw() - 142, sy = wy + 8;
+            Gfx.rrectGrad(ctx, sx, sy, 136, 22, 6, searchFocused ? 0xCC493080 : 0x88301E58, 0x8820123F);
+            txt(ctx, moduleSearch.isEmpty() ? "Search modules..." : Fonts.trim(textRenderer, moduleSearch, 105),
+                    sx + 8, sy + 7, moduleSearch.isEmpty() ? Theme.DIM : Theme.TEXT);
+        }
         if (current.hasModules()) {
             int sx = cx() + cw() - 142, sy = wy + 8;
             Gfx.rrectGrad(ctx, sx, sy, 136, 22, 6, searchFocused ? 0xCC493080 : 0x88301E58, 0x8820123F);
@@ -543,6 +558,29 @@ public class ReefScreen extends Screen {
     }
 
     // ---------------- input ----------------
+    @Override
+    public boolean charTyped(char chr, int modifiers) {
+        if (searchFocused && !Character.isISOControl(chr) && moduleSearch.length() < 32) {
+            moduleSearch += chr;
+            scroll = 0;
+            return true;
+        }
+        return super.charTyped(chr, modifiers);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (searchFocused) {
+            if (keyCode == 256) { searchFocused = false; return true; }
+            if (keyCode == 259 && !moduleSearch.isEmpty()) {
+                moduleSearch = moduleSearch.substring(0, moduleSearch.length() - 1);
+                scroll = 0;
+                return true;
+            }
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
         if (click.button() != 0) return super.mouseClicked(click, doubled);
