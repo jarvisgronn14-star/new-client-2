@@ -103,7 +103,7 @@ public class ReefScreen extends Screen {
     private int ch() { return wh - 42 - 8; }
     private int railStep() { return Math.max(14, Math.min(22, (wh - 50) / Section.values().length)); }
     private int railY(int i) { return wy + 44 + i * railStep(); }
-    private int editX() { return wx + ww - 82; }
+    private int editX() { return wx + ww - 228; }
     private int editY() { return wy + 9; }
 
     // ---------------- module tiles ----------------
