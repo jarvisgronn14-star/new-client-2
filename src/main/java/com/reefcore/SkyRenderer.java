@@ -7,7 +7,6 @@ import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.Vec3d;
 
 import java.util.Random;
 
@@ -27,7 +26,6 @@ public final class SkyRenderer {
         MatrixStack matrices = context.matrices();
         VertexConsumerProvider consumers = context.consumers();
         if (matrices == null || consumers == null) return;
-        Vec3d camera = mc.gameRenderer.getCamera().getPos();
         MatrixStack.Entry entry = matrices.peek();
         VertexConsumer lines = consumers.getBuffer(RenderLayers.linesTranslucent());
 
@@ -90,7 +88,7 @@ public final class SkyRenderer {
     private static void segment(VertexConsumer out, MatrixStack.Entry matrix,
                                 double x1, double y1, double z1, double x2, double y2, double z2,
                                 int red, int green, int blue, int alpha) {
-        out.vertex(matrix, (float)x1, (float)y1, (float)z1).color(red, green, blue, alpha).normal(matrix, 0, 1, 0).next();
+        out.vertex(matrix, (float)x1, (float)y1, (float)z1).color(red, green, blue, alpha).normal(matrix, 0, 1, 0);
         out.vertex(matrix, (float)x2, (float)y2, (float)z2).color(red, green, blue, alpha).normal(matrix, 0, 1, 0).next();
     }
 }
