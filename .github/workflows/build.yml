@@ -1,4 +1,4 @@
-name: Build Reef Client
+name: Build Fishlad Client
 
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
       - name: Look up the correct Fabric versions
         run: |
           MC=1.21.11
-          UA="reef-client-build"
+          UA="fishlad-client-build"
           YARN=$(curl -fsS -A "$UA" "https://meta.fabricmc.net/v2/versions/yarn/$MC" | jq -r '.[0].version')
           LOADER=$(curl -fsS -A "$UA" "https://meta.fabricmc.net/v2/versions/loader" | jq -r '[.[] | select(.stable)][0].version')
           FAPI_JSON=$(curl -fsS -A "$UA" -G "https://api.modrinth.com/v2/project/fabric-api/version" \
@@ -40,7 +40,7 @@ jobs:
         with:
           gradle-version: current
 
-      - name: Build the mod
+      - name: Build Fishlad Client mod (1.21.11)
         run: gradle build --no-daemon
 
       - name: Collect jars
@@ -52,5 +52,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: reef-client-mod
+          name: fishlad-client
           path: out/*.jar

@@ -6,7 +6,7 @@ plugins {
 version = project.mod_version
 group = 'com.reefclient'
 
-base { archivesName = 'reefclient' }
+base { archivesName = 'fishladclient' }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"

@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.reefcore.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "WorldEnvironmentAttributeMixin",
+    "PlayerGlassMaterialMixin",
+    "FishladTitleScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

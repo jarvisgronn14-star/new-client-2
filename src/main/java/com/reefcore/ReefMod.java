@@ -7,6 +7,7 @@ import com.reefcore.mods.Module;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -25,6 +26,8 @@ public class ReefMod implements ClientModInitializer {
     public void onInitializeClient() {
         Modules.init();
         Config.load();
+        // Fabric recommends this stage for line-based world overlays such as the star dome.
+        WorldRenderEvents.BEFORE_DEBUG_RENDER.register(SkyRenderer::render);
 
         KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("reefclient", "core"));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -34,6 +37,7 @@ public class ReefMod implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (menuKey.wasPressed()) mc.setScreen(new ReefScreen());
+            WorldEffects.tick(mc);
             for (Module m : Modules.all()) {
                 try { m.onTick(mc); } catch (Exception ignored) {}
             }

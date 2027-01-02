@@ -6,9 +6,12 @@ public enum Section {
     HUD("HUD", "Live stats on screen", 0xFF3DA5FF),
     UTILITY("Utility", "Quality of life", 0xFF2ED47A),
     VISUALS("Visuals", "Graphics and performance", 0xFF9B7BFF),
-    SKY("Sky", "Change the menu backdrop", 0xFF5CD6FF),
+    TRAILS("Trails", "Movement effects and styles", 0xFFFF72C8),
+    PLAYER_FX("Player FX", "Cosmetic player effects", 0xFF70D9E8),
+    SKY("Sky", "World sky and menu background", 0xFF5CD6FF),
     PACKS("Packs", "Turn resource packs on and off", 0xFFFF8A65),
-    STYLE("Style", "Colours and HUD look", 0xFFC792EA);
+    STYLE("Style", "Colours and HUD look", 0xFFC792EA),
+    PROFILES("Profiles", "Save and switch setups", 0xFFB68CFF);
 
     public final String title, subtitle;
     public final int color;

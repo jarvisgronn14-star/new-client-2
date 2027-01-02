@@ -24,6 +24,18 @@ public final class Config {
         public int sky = 8;
         public float hudScale = 1f;
         public boolean smoothFont = true;
+        public boolean trailEnabled = false;
+        public int trailStyle = 0;
+        public int trailColor = 0;
+        public int worldSky = 0;
+        public float skyIntensity = 0.5f;
+        public boolean skyParticles = true;
+        public boolean skyDomeEnabled = true;
+        public int skyQuality = 1;
+        public boolean playerFxEnabled = false;
+        public boolean playerFxSelf = true;
+        public int playerFxStyle = 0;
+        public int playerFxColor = 0;
     }
 
     private Config() {}
@@ -39,6 +51,18 @@ public final class Config {
             Theme.skyIndex = Math.max(0, r.sky);
             Theme.hudScale = Math.max(0.5f, Math.min(2f, r.hudScale));
             Theme.smoothFont = r.smoothFont;
+            WorldEffects.trailEnabled = r.trailEnabled;
+            WorldEffects.trailStyle = Math.max(0, Math.min(5, r.trailStyle));
+            WorldEffects.trailColor = Math.max(0, Math.min(5, r.trailColor));
+            WorldEffects.worldSky = Math.max(0, Math.min(9, r.worldSky));
+            WorldEffects.skyIntensity = Math.max(0f, Math.min(1f, r.skyIntensity));
+            WorldEffects.skyParticles = r.skyParticles;
+            WorldEffects.skyDomeEnabled = r.skyDomeEnabled;
+            WorldEffects.skyQuality = Math.max(0, Math.min(2, r.skyQuality));
+            WorldEffects.playerFxEnabled = r.playerFxEnabled;
+            WorldEffects.playerFxSelf = r.playerFxSelf;
+            WorldEffects.playerFxStyle = Math.max(0, Math.min(3, r.playerFxStyle));
+            WorldEffects.playerFxColor = Math.max(0, Math.min(5, r.playerFxColor));
             if (r.modules == null) return;
             for (Module m : Modules.all()) {
                 Entry e = r.modules.get(m.id);
@@ -55,6 +79,11 @@ public final class Config {
         try {
             Root r = new Root();
             r.accent = Theme.accentIndex; r.opacity = Theme.opacity; r.shadow = Theme.shadow; r.sky = Theme.skyIndex; r.hudScale = Theme.hudScale; r.smoothFont = Theme.smoothFont;
+            r.trailEnabled = WorldEffects.trailEnabled; r.trailStyle = WorldEffects.trailStyle; r.trailColor = WorldEffects.trailColor; r.worldSky = WorldEffects.worldSky;
+            r.skyIntensity = WorldEffects.skyIntensity; r.skyParticles = WorldEffects.skyParticles;
+            r.skyDomeEnabled = WorldEffects.skyDomeEnabled; r.skyQuality = WorldEffects.skyQuality;
+            r.playerFxEnabled = WorldEffects.playerFxEnabled; r.playerFxSelf = WorldEffects.playerFxSelf;
+            r.playerFxStyle = WorldEffects.playerFxStyle; r.playerFxColor = WorldEffects.playerFxColor;
             for (Module m : Modules.all()) {
                 Entry e = new Entry();
                 e.enabled = m.enabled;
